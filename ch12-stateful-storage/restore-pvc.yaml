@@ -1,0 +1,17 @@
+# Snapshot db-snap-1에서 만드는 새 PVC. StatefulSet이 찾는 이름(data-db-0)으로 만든다
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: data-db-0
+  namespace: short
+spec:
+  storageClassName: short-nfs
+  dataSource:
+    apiGroup: snapshot.storage.k8s.io
+    kind: VolumeSnapshot
+    name: db-snap-1
+  accessModes:
+    - ReadWriteOnce
+  resources:
+    requests:
+      storage: 1Gi

@@ -1,0 +1,9 @@
+# Namespace short의 모든 Workload: mTLS가 아닌(평문) 요청은 거절한다
+apiVersion: security.istio.io/v1
+kind: PeerAuthentication
+metadata:
+  name: default
+  namespace: short
+spec:
+  mtls:
+    mode: STRICT

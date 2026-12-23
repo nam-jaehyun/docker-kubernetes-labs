@@ -1,0 +1,11 @@
+# 고장 판: db 주소를 Secret 대신 값으로 적으면서 Host 이름을 db-x로 잘못 적었다
+# valueFrom: null은 병합할 때 원래의 secretKeyRef를 지운다
+spec:
+  template:
+    spec:
+      containers:
+        - name: api
+          env:
+            - name: SHORT_DB_URL
+              value: postgresql://short@db-x:5432/short
+              valueFrom: null

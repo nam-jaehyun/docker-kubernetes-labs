@@ -1,0 +1,15 @@
+# 기본값 = 운영(short). 개발 값은 ../values-dev.yaml
+image:
+  repository: 10.0.1.10:5000/short/api
+api:
+  replicas: 2
+  tag: ""               # 비우면 Chart.yaml의 appVersion
+  cpu: 250m
+web:
+  replicas: 2
+db:
+  storageClass: short-nfs
+host: short.example.com
+baseURL: https://short.example.com
+route:
+  enabled: true         # false면 HTTPRoute를 만들지 않는다

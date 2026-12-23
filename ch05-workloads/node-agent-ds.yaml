@@ -1,0 +1,29 @@
+# Node마다 하나씩 실행되어 그 Node의 디스크 사용량을 1분마다 기록하는 Agent
+apiVersion: apps/v1
+kind: DaemonSet
+metadata:
+  name: node-agent
+  namespace: short
+spec:
+  selector:
+    matchLabels:
+      app: node-agent
+  template:
+    metadata:
+      labels:
+        app: node-agent
+    spec:
+      containers:
+        - name: agent
+          image: busybox:1.37.0
+          env:
+            - name: NODE_NAME
+              valueFrom:
+                fieldRef:
+                  fieldPath: spec.nodeName
+          command: ["sh", "-c"]
+          args:
+            - while true; do
+                echo "$NODE_NAME $(df -h / | tail -1 | awk '{print $5}') used";
+                sleep 60;
+              done

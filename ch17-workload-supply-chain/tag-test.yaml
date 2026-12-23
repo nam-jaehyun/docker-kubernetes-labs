@@ -1,0 +1,17 @@
+# restricted 기준을 지키는 시험용 Pod. IMAGE 자리를 바꿔 가며 --dry-run=server로 Tag 규칙만 확인한다
+apiVersion: v1
+kind: Pod
+metadata:
+  name: tag-test
+  namespace: short
+spec:
+  securityContext:
+    runAsNonRoot: true
+    runAsUser: 10001
+    seccompProfile: {type: RuntimeDefault}
+  containers:
+    - name: t
+      image: IMAGE
+      securityContext:
+        allowPrivilegeEscalation: false
+        capabilities: {drop: [ALL]}

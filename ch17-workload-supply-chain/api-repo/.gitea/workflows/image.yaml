@@ -1,0 +1,66 @@
+# 격리된 17강 실습 전용. 신뢰할 수 있는 main 커밋만 한 번에 하나씩 실행한다.
+name: image
+"on":
+  push:
+    branches: [main]
+jobs:
+  image:
+    runs-on: docker-1
+    defaults:
+      run:
+        shell: bash
+    env:
+      IMG: 10.0.1.10:5000/short/api
+      GIT_TERMINAL_PROMPT: "0"
+    steps:
+      - name: checkout
+        run: |
+          set -euo pipefail
+          test "$GITHUB_REPOSITORY" = short/api
+          git -c credential.helper= clone --branch main http://127.0.0.1:3000/short/api.git src
+          git -C src checkout --detach "$GITHUB_SHA"
+          test "$(git -C src rev-parse HEAD)" = "$GITHUB_SHA"
+      - name: build
+        run: docker build -t "$IMG:${GITHUB_SHA::7}" src
+      - name: test
+        run: bash src/ci/smoke.sh "$IMG:${GITHUB_SHA::7}"
+      - name: scan
+        run: |
+          set -euo pipefail
+          cd src
+          trivy image -q --severity HIGH,CRITICAL --ignore-unfixed --exit-code 1 "$IMG:${GITHUB_SHA::7}"
+      - name: push
+        run: |
+          set -euo pipefail
+          ref="$IMG:${GITHUB_SHA::7}"
+          docker push -q "$ref"
+          digest=$(docker image inspect --format '{{range .RepoDigests}}{{println .}}{{end}}' "$ref" |
+            awk -F@ -v img="$IMG" '$1 == img {print $2}')
+          [[ "$digest" =~ ^sha256:[a-f0-9]{64}$ ]]
+          printf '%s\n' "$digest" > image.digest
+      - name: sbom
+        run: |
+          set -euo pipefail
+          digest=$(cat image.digest)
+          [[ "$digest" =~ ^sha256:[a-f0-9]{64}$ ]]
+          syft -q "registry:$IMG@$digest" -o spdx-json=sbom.spdx.json
+          test -s sbom.spdx.json
+      - name: sign
+        env:
+          COSIGN_KEY: ${{ secrets.COSIGN_KEY }}
+          COSIGN_PASSWORD: ${{ secrets.COSIGN_PASSWORD }}
+        run: |
+          set +x
+          set -euo pipefail
+          umask 077
+          test -n "$COSIGN_KEY" && test -n "$COSIGN_PASSWORD" || exit 1
+          digest=$(cat image.digest)
+          [[ "$digest" =~ ^sha256:[a-f0-9]{64}$ ]]
+          key=$(mktemp)
+          trap 'rm -f -- "$key"' EXIT
+          printf '%s\n' "$COSIGN_KEY" > "$key"
+          unset COSIGN_KEY
+          args=(--yes --key "$key" --signing-config src/ci/signing-config.json)
+          cosign sign "${args[@]}" "$IMG@$digest"
+          cosign attest "${args[@]}" --type spdxjson --predicate sbom.spdx.json "$IMG@$digest"
+          printf 'signed: %s\n' "$digest"

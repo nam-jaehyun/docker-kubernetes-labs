@@ -1,0 +1,2 @@
+[{"op": "add", "path": "/spec/template/spec/containers/0/args/-",
+  "value": "--tracing.otlp.http.endpoint=http://otel-collector.monitoring:4318/v1/traces"}]

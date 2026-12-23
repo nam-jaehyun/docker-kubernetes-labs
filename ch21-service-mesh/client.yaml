@@ -1,0 +1,24 @@
+# 시험용 client Pod: busybox에 restricted 수준을 통과하는 securityContext를 준다(UID 65534 nobody)
+apiVersion: v1
+kind: Pod
+metadata:
+  name: client
+  namespace: short
+  labels:
+    app: client
+spec:
+  automountServiceAccountToken: false
+  securityContext:
+    runAsNonRoot: true
+    runAsUser: 65534
+    seccompProfile:
+      type: RuntimeDefault
+  containers:
+    - name: client
+      image: busybox:1.37.0
+      command: ["sleep", "1d"]
+      securityContext:
+        allowPrivilegeEscalation: false
+        readOnlyRootFilesystem: true
+        capabilities:
+          drop: [ALL]

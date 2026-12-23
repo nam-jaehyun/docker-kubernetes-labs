@@ -1,0 +1,13 @@
+# 고장 판: api에 Cache 주소를 ConfigMap의 Key로 넣는다. api-config-v1에는 그 Key가 없다
+# kubectl patch --patch-file로 Deployment에 병합한다(env는 name으로 합쳐진다)
+spec:
+  template:
+    spec:
+      containers:
+        - name: api
+          env:
+            - name: SHORT_CACHE_URL
+              valueFrom:
+                configMapKeyRef:
+                  name: api-config-v1
+                  key: SHORT_CACHE_URL

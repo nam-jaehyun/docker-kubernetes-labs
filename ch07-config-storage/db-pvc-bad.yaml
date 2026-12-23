@@ -1,0 +1,13 @@
+# storageClassName이 맞는 PV가 없는 PVC (오류 확인용)
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: db-data-bad
+  namespace: short
+spec:
+  accessModes:
+    - ReadWriteOnce
+  storageClassName: local-fast
+  resources:
+    requests:
+      storage: 1Gi

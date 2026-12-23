@@ -1,0 +1,32 @@
+# 개발: Namespace short-dev, api 1.1.1 한 개, Host dev.short.example.com, db는 Delete Class
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+namespace: short-dev
+resources:
+  - ../../base
+images:
+  - name: 10.0.1.10:5000/short/api
+    newTag: 1.1.1
+replicas:
+  - name: api
+    count: 1
+  - name: web
+    count: 1
+configMapGenerator:
+  - name: api-config
+    behavior: merge          # base의 api.env에 값을 덮어쓴다
+    literals:
+      - SHORT_BASE_URL=https://dev.short.example.com
+patches:
+  - path: api-cpu.yaml       # 병합 Patch: YAML 모양 그대로 일부만
+    target: {kind: Deployment, name: api}
+  - target: {kind: HTTPRoute, name: short}
+    patch: |-
+      - op: replace
+        path: /spec/hostnames/0
+        value: dev.short.example.com
+  - target: {kind: StatefulSet, name: db}
+    patch: |-
+      - op: replace
+        path: /spec/volumeClaimTemplates/0/spec/storageClassName
+        value: short-nfs-tmp

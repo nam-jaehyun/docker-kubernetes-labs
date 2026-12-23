@@ -1,0 +1,18 @@
+# Istio ambient Profile: istiod, istio-cni(Node Agent), ztunnel(Node마다 하나)
+# Worker가 2 vCPU·4GB라 istiod의 기본 요청(cpu 500m, memory 2Gi)과 ztunnel의 요청을 줄인다
+# waypoint Pod에 seccompProfile을 넣어야 restricted Namespace(short)에서 만들어진다
+apiVersion: install.istio.io/v1alpha1
+kind: IstioOperator
+spec:
+  profile: ambient
+  components:
+    pilot:
+      k8s:
+        resources:
+          requests: {cpu: 100m, memory: 256Mi}
+  values:
+    ztunnel:
+      resources:
+        requests: {cpu: 50m, memory: 64Mi}
+    gateways:
+      seccompProfile: {type: RuntimeDefault}

@@ -1,0 +1,12 @@
+# api ConfigMap 둘째 판: SHORT_CACHE_URL을 더하면 api는 조회 앞에 Redis Cache를 두고,
+# 클릭을 db에 바로 더하지 않고 Redis List short:clicks에 넣는다(worker가 꺼내 합산)
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: api-config-v2
+  namespace: short
+immutable: true
+data:
+  SHORT_STORE: postgres
+  SHORT_BASE_URL: https://short.example.com
+  SHORT_CACHE_URL: redis://cache:6379/0

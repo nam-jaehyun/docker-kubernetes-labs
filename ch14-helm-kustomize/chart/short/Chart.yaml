@@ -1,0 +1,6 @@
+apiVersion: v2
+name: short
+description: short.example.com URL 단축 서비스(api, db, web, HTTPRoute)
+type: application
+version: 0.1.0          # Chart 버전. Template이나 기본값을 바꾸면 올린다
+appVersion: "1.1.0"     # 앱(api Image) 버전. api.tag를 비우면 이 값을 Tag로 쓴다

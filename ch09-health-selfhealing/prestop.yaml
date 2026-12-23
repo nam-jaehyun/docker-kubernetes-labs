@@ -1,0 +1,12 @@
+# kubectl -n short patch deploy api --patch-file ch09/prestop.yaml
+# 종료할 때 SIGTERM 전에 5초 기다려, 그동안 Endpoint에서 빠지게 한다
+spec:
+  template:
+    spec:
+      terminationGracePeriodSeconds: 30   # 기본값과 같다. preStop 5초 + 앱 종료 시간이 이 안에 끝나야 한다
+      containers:
+        - name: api
+          lifecycle:
+            preStop:
+              sleep:
+                seconds: 5

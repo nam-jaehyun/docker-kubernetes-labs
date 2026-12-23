@@ -1,0 +1,16 @@
+apiVersion: v1
+kind: Pod
+metadata:
+  name: api
+  namespace: short
+  labels:
+    app: api
+spec:
+  containers:
+    - name: api
+      image: 10.0.1.10:5000/short/api:1.1.0
+      env:
+        - name: SHORT_STORE
+          value: memory
+      ports:
+        - containerPort: 8000

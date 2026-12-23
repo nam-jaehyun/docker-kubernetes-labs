@@ -1,0 +1,4 @@
+# kubectl -n short patch deploy api --patch-file ch08/min-ready.yaml
+# 새 Pod가 Ready로 10초를 버텨야 준비된 것으로 센다 (Pod template 밖의 값이라 Rollout은 일어나지 않는다)
+spec:
+  minReadySeconds: 10

@@ -1,0 +1,11 @@
+# 개발 환경(short-dev) 값. 적지 않은 값은 Chart의 values.yaml을 따른다
+api:
+  replicas: 1
+  tag: 1.1.1
+  cpu: 100m
+web:
+  replicas: 1
+db:
+  storageClass: short-nfs-tmp
+host: dev.short.example.com
+baseURL: https://dev.short.example.com

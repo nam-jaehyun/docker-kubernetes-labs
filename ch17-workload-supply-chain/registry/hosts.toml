@@ -1,0 +1,7 @@
+# Node의 /etc/containerd/certs.d/10.0.1.10:5000/hosts.toml (TLS판)
+# HTTP 대신 HTTPS로 받고, Registry 인증서는 실습 CA(ca.crt)로 확인한다
+server = "https://10.0.1.10:5000"
+
+[host."https://10.0.1.10:5000"]
+  capabilities = ["pull", "resolve"]
+  ca = "/etc/containerd/certs.d/10.0.1.10:5000/ca.crt"

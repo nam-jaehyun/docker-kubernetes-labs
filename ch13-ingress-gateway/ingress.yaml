@@ -1,0 +1,24 @@
+# Ingress: Host와 경로를 Service와 포트로 잇는 규칙. 실행은 IngressClass traefik의 Controller가 한다
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: short
+  namespace: short
+spec:
+  ingressClassName: traefik
+  rules:
+    - host: short.example.com
+      http:
+        paths:
+          - path: /links            # 링크 생성과 조회는 api로 바로
+            pathType: Prefix
+            backend: {service: {name: api, port: {number: 8000}}}
+          - path: /                 # 나머지(첫 화면, /a1b2c3)는 web으로. web의 nginx가 코드를 api로 넘긴다
+            pathType: Prefix
+            backend: {service: {name: web, port: {number: 80}}}
+    - host: api.short.example.com   # api 전용 Host
+      http:
+        paths:
+          - path: /
+            pathType: Prefix
+            backend: {service: {name: api, port: {number: 8000}}}

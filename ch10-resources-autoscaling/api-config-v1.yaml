@@ -1,0 +1,10 @@
+# 고칠 수 없는(immutable) ConfigMap. 설정을 바꿀 때는 이름을 바꾼 새 ConfigMap을 만든다
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: api-config-v1
+  namespace: short
+immutable: true
+data:
+  SHORT_STORE: postgres
+  SHORT_BASE_URL: https://short.example.com

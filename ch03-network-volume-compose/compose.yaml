@@ -1,0 +1,70 @@
+# short.example.com: web → api → db, cache (+ worker)
+name: short
+
+services:
+  web:
+    image: nginx:1.29.8
+    ports:
+      - "8080:80"
+    volumes:
+      - ./web/default.conf:/etc/nginx/conf.d/default.conf:ro
+      - ./web/html:/usr/share/nginx/html:ro
+    depends_on:
+      api:
+        condition: service_healthy
+
+  api:
+    build: ./app
+    image: localhost:5000/short/api:1.1.0
+    environment:
+      SHORT_STORE: postgres
+      SHORT_DB_URL: postgresql://short:${DB_PASSWORD}@db:5432/short
+      SHORT_CACHE_URL: redis://cache:6379/0
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/readyz')"]
+      interval: 5s
+      timeout: 3s
+      retries: 5
+    depends_on:
+      db:
+        condition: service_healthy
+      cache:
+        condition: service_healthy
+
+  worker:
+    image: localhost:5000/short/api:1.1.0
+    entrypoint: ["python", "-m", "short.worker"]
+    command: []
+    environment:
+      SHORT_DB_URL: postgresql://short:${DB_PASSWORD}@db:5432/short
+      SHORT_CACHE_URL: redis://cache:6379/0
+    depends_on:
+      api:
+        condition: service_healthy
+      cache:
+        condition: service_healthy
+
+  db:
+    image: postgres:18.6
+    environment:
+      POSTGRES_USER: short
+      POSTGRES_PASSWORD: ${DB_PASSWORD}
+      POSTGRES_DB: short
+    volumes:
+      - db-data:/var/lib/postgresql
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -h 127.0.0.1 -U short -d short"]
+      interval: 2s
+      timeout: 3s
+      retries: 15
+
+  cache:
+    image: redis:8.10.3
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 2s
+      timeout: 3s
+      retries: 15
+
+volumes:
+  db-data:

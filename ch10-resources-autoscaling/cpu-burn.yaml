@@ -1,0 +1,21 @@
+# CPU를 쉬지 않고 쓰는 Pod. limits.cpu 200m이므로 100ms마다 20ms만 CPU를 쓸 수 있다
+apiVersion: v1
+kind: Pod
+metadata:
+  name: cpu-burn
+  namespace: short
+spec:
+  containers:
+    - name: burn
+      image: 10.0.1.10:5000/short/api:1.1.0
+      command: ["python", "-c", "while True: pass"]
+      resources:
+        requests:
+          cpu: 100m
+          memory: 64Mi
+        limits:
+          cpu: 200m
+          memory: 64Mi
+      resizePolicy:                 # 기본값과 같다: CPU를 바꿀 때 Container를 재시작하지 않는다
+        - resourceName: cpu
+          restartPolicy: NotRequired

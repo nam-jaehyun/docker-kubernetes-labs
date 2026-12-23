@@ -1,0 +1,17 @@
+{{- if .Values.route.enabled }}
+apiVersion: gateway.networking.k8s.io/v1
+kind: HTTPRoute
+metadata:
+  name: short
+  labels:
+    {{- include "short.labels" . | nindent 4 }}
+spec:
+  parentRefs:
+    - {name: short-gw, namespace: traefik, sectionName: http}
+  hostnames: [{{ .Values.host }}]
+  rules:
+    - matches: [{path: {type: PathPrefix, value: /links}}]
+      backendRefs: [{name: api, port: 8000}]
+    - matches: [{path: {type: PathPrefix, value: /}}]
+      backendRefs: [{name: web, port: 80}]
+{{- end }}

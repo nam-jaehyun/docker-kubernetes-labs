@@ -1,0 +1,50 @@
+# seq: 순서와 PVC 보존을 보는 busybox StatefulSet. 시작할 때마다 자기 PVC의 born.txt에 한 줄을 더한다
+apiVersion: v1
+kind: Service
+metadata:
+  name: seq
+  namespace: short
+spec:
+  clusterIP: None
+  selector:
+    app: seq
+---
+apiVersion: apps/v1
+kind: StatefulSet
+metadata:
+  name: seq
+  namespace: short
+spec:
+  serviceName: seq
+  replicas: 3
+  selector:
+    matchLabels:
+      app: seq
+  template:
+    metadata:
+      labels:
+        app: seq
+    spec:
+      terminationGracePeriodSeconds: 2
+      containers:
+        - name: seq
+          image: busybox:1.37.0
+          command: ["sh", "-c", "echo \"$(date +%T) $HOSTNAME started\" >> /data/born.txt; exec sleep 86400"]
+          readinessProbe:
+            exec:
+              command: ["test", "-f", "/data/born.txt"]
+            initialDelaySeconds: 5
+            periodSeconds: 2
+          volumeMounts:
+            - name: data
+              mountPath: /data
+  volumeClaimTemplates:
+    - metadata:
+        name: data
+      spec:
+        storageClassName: short-nfs
+        accessModes:
+          - ReadWriteOnce
+        resources:
+          requests:
+            storage: 100Mi

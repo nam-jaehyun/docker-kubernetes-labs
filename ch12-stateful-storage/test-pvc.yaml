@@ -1,0 +1,26 @@
+# 두 StorageClass에 하나씩 요청하는 Test PVC. 아직 이 PVC를 쓰는 Pod는 없다
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: test-keep
+  namespace: short
+spec:
+  storageClassName: short-nfs
+  accessModes:
+    - ReadWriteOnce
+  resources:
+    requests:
+      storage: 100Mi
+---
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: test-tmp
+  namespace: short
+spec:
+  storageClassName: short-nfs-tmp
+  accessModes:
+    - ReadWriteOnce
+  resources:
+    requests:
+      storage: 100Mi

@@ -1,0 +1,12 @@
+# 운영: Namespace short, api 1.1.0 두 개. 나머지는 base 그대로
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+namespace: short
+resources:
+  - ../../base
+images:
+  - name: 10.0.1.10:5000/short/api
+    newTag: 1.1.0
+replicas:
+  - name: api
+    count: 2

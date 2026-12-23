@@ -1,0 +1,16 @@
+# 같은 Chart를 kube-system에 배포하려는 Application. Project short의 destinations에 없으므로 거절된다
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+  name: short-system
+  namespace: argocd
+spec:
+  project: short
+  source:
+    repoURL: 10.0.1.10:5000/charts
+    chart: short
+    targetRevision: 0.1.0
+  destination:
+    server: https://kubernetes.default.svc
+    namespace: kube-system
+  # 대상 검증만 한다. 자동 동기화와 수동 Sync 모두 사용하지 않는다.

@@ -1,0 +1,33 @@
+# 서명 확인 정책: ns short에 만드는 Pod 중 10.0.1.10:5000/short/ Image는 CI의 Key로 서명되어 있어야 한다
+# Public Key는 ConfigMap kyverno/cosign-pub에서 읽는다(Key를 바꿀 때 정책은 그대로 둔다)
+apiVersion: policies.kyverno.io/v1
+kind: ImageValidatingPolicy
+metadata:
+  name: short-signed
+spec:
+  validationActions: [Deny]
+  matchConstraints:
+    namespaceSelector:
+      matchLabels:
+        kubernetes.io/metadata.name: short
+    resourceRules:
+      - apiGroups: [""]
+        apiVersions: [v1]
+        operations: [CREATE, UPDATE]
+        resources: [pods]
+  matchImageReferences:
+    - glob: "10.0.1.10:5000/short/*"
+  variables:
+    - name: pub
+      expression: resource.Get("v1", "configmaps", "kyverno", "cosign-pub").data["cosign.pub"]
+  attestors:
+    - name: ci
+      cosign:
+        key:
+          expression: variables.pub
+        ctlog:
+          insecureIgnoreTlog: true      # 공개 투명성 Log에 올리지 않은 서명(실습 Registry 안에서만)
+  validations:
+    - expression: >-
+        images.containers.map(i, verifyImageSignatures(i, [attestors.ci])).all(n, n > 0)
+      message: "image is not signed by the CI key"

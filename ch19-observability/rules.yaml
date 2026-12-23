@@ -1,0 +1,35 @@
+# short의 알림 규칙. 실습에서 바로 보이도록 창은 1분, for는 1분으로 짧게 잡았다(이론의 예는 5분)
+apiVersion: monitoring.coreos.com/v1
+kind: PrometheusRule
+metadata:
+  name: short-api
+  namespace: short
+  labels:
+    release: kps
+spec:
+  groups:
+    - name: short-api
+      rules:
+        - alert: ShortApiHighErrorRatio
+          expr: |
+            sum by (namespace) (rate(short_http_requests_total{route="/{code}", code=~"5.."}[1m]))
+              / sum by (namespace) (rate(short_http_requests_total{route="/{code}"}[1m])) > 0.01
+          for: 1m
+          labels:
+            severity: page
+          annotations:
+            summary: 리다이렉트의 5xx 비율이 1%를 넘었다
+        - alert: ShortApiUnavailable
+          expr: kube_deployment_status_replicas_available{namespace="short", deployment="api"} < 1
+          for: 1m
+          labels:
+            severity: page
+          annotations:
+            summary: 사용 가능한 api Pod가 하나도 없다
+        - alert: ShortDbDown
+          expr: kube_statefulset_status_replicas_ready{namespace="short", statefulset="db"} < 1
+          for: 1m
+          labels:
+            severity: page
+          annotations:
+            summary: db에 Ready인 Pod가 없다

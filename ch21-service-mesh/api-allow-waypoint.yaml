@@ -1,0 +1,32 @@
+# waypoint를 붙인 뒤의 허용 규칙. 요청이 web → waypoint → api로 가므로 ztunnel이 보는 출발지는 waypoint다
+# 1) api의 ztunnel(L4): waypoint와 Traefik만 연결 허용 (Traefik은 Pod 주소로 바로 연결해 waypoint를 거치지 않는다)
+apiVersion: security.istio.io/v1
+kind: AuthorizationPolicy
+metadata:
+  name: api-allow
+  namespace: short
+spec:
+  selector:
+    matchLabels: {app: api}
+  action: ALLOW
+  rules:
+    - from:
+        - source:
+            principals:
+              - cluster.local/ns/short/sa/waypoint
+              - cluster.local/ns/traefik/sa/traefik
+---
+# 2) waypoint(L7): Service api로 오는 요청 가운데 web의 신원만 허용, 거절은 HTTP 403
+apiVersion: security.istio.io/v1
+kind: AuthorizationPolicy
+metadata:
+  name: api-via-waypoint
+  namespace: short
+spec:
+  targetRefs:
+    - {group: "", kind: Service, name: api}
+  action: ALLOW
+  rules:
+    - from:
+        - source:
+            principals: [cluster.local/ns/short/sa/web]

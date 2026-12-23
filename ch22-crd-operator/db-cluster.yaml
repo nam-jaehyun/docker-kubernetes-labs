@@ -1,0 +1,22 @@
+# CloudNativePG Cluster db: PostgreSQL Instance 둘(primary 하나, replica 하나)
+# Operator가 Pod db-1·db-2, PVC, Service db-rw(쓰기)·db-ro(읽기 전용)·db-r(아무 Instance), Secret db-app을 만든다
+apiVersion: postgresql.cnpg.io/v1
+kind: Cluster
+metadata:
+  name: db
+  namespace: short
+spec:
+  instances: 2
+  storage:
+    storageClass: short-nfs
+    size: 1Gi
+  bootstrap:
+    initdb:
+      database: short
+      owner: short
+  resources:
+    requests:
+      cpu: 250m
+      memory: 256Mi
+    limits:
+      memory: 512Mi

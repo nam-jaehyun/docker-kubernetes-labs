@@ -1,0 +1,19 @@
+# 개발 환경: 배포 저장소의 overlays/dev를 Namespace short-dev에 자동으로 맞춘다
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+  name: short-dev
+  namespace: argocd
+spec:
+  project: default
+  source:
+    repoURL: http://10.0.1.10:3000/short/deploy.git
+    targetRevision: main
+    path: overlays/dev
+  destination:
+    server: https://kubernetes.default.svc
+    namespace: short-dev
+  syncPolicy:
+    automated:
+      prune: true              # Git에서 빠진 객체를 지운다
+      selfHeal: true           # 손으로 바꾼 값을 Git 값으로 되돌린다

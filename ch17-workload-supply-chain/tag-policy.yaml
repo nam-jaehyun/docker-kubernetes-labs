@@ -1,0 +1,32 @@
+# Tag 규칙: Image에 Tag나 Digest가 있어야 하고, latest는 쓰지 않는다
+# 마지막 ':' 뒤에 '/'가 없어야 Tag로 본다(Registry 포트 :5000은 Tag가 아니다). Digest(@sha256:...)도 이 식에 맞는다
+# 정책(규칙)과 Binding(적용 범위, 동작)을 따로 만든다
+apiVersion: admissionregistration.k8s.io/v1
+kind: ValidatingAdmissionPolicy
+metadata:
+  name: pinned-tag
+spec:
+  failurePolicy: Fail
+  matchConstraints:
+    resourceRules:
+      - apiGroups: [""]
+        apiVersions: [v1]
+        operations: [CREATE, UPDATE]
+        resources: [pods]
+  validations:
+    - expression: >-
+        object.spec.containers.all(c,
+          c.image.matches(':[^:/]+$') && !c.image.endsWith(':latest'))
+      message: "image needs a fixed tag or digest (not latest)"
+---
+apiVersion: admissionregistration.k8s.io/v1
+kind: ValidatingAdmissionPolicyBinding
+metadata:
+  name: pinned-tag-short
+spec:
+  policyName: pinned-tag
+  validationActions: [Deny]
+  matchResources:
+    namespaceSelector:
+      matchLabels:
+        kubernetes.io/metadata.name: short

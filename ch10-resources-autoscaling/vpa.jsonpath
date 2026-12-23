@@ -1,0 +1,1 @@
+{range .status.recommendation.containerRecommendations[*]}{.containerName}{"\n"}  lowerBound: cpu={.lowerBound.cpu} memory={.lowerBound.memory}{"\n"}  target:     cpu={.target.cpu} memory={.target.memory}{"\n"}  upperBound: cpu={.upperBound.cpu} memory={.upperBound.memory}{"\n"}{end}

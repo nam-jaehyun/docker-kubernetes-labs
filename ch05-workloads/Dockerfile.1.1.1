@@ -1,0 +1,5 @@
+# 1.1.0 Image에서 버전 문자열만 1.1.1로 바꾼 Image (Rollout 실습용)
+FROM 10.0.1.10:5000/short/api:1.1.0
+USER root
+RUN sed -i 's/1.1.0/1.1.1/' /app/short/__init__.py
+USER app

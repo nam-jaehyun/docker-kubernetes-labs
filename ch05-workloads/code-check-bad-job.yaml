@@ -1,0 +1,15 @@
+# 없는 Module을 실행해 실패하는 Job (backoffLimit 확인용)
+apiVersion: batch/v1
+kind: Job
+metadata:
+  name: code-check-bad
+  namespace: short
+spec:
+  backoffLimit: 2
+  template:
+    spec:
+      restartPolicy: Never
+      containers:
+        - name: check
+          image: 10.0.1.10:5000/short/api:1.1.0
+          command: ["python", "-m", "short.codecheck"]

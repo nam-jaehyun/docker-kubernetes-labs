@@ -1,0 +1,32 @@
+# fluent-bit Helm Chart 0.58.3(Fluent Bit 5.1.3) 값. Node마다 하나(DaemonSet)씩 떠서
+# /var/log/containers의 Log 파일을 읽고, Pod 정보(namespace, pod, Label)를 붙여 Loki로 보낸다
+# 설치: helm install fluent-bit fluent-bit --repo https://fluent.github.io/helm-charts \
+#         --version 0.58.3 -n monitoring -f fluent-bit-values.yaml
+resources:
+  requests: {cpu: 20m, memory: 32Mi}
+  limits: {memory: 128Mi}
+config:
+  inputs: |
+    [INPUT]
+        Name tail
+        Path /var/log/containers/*.log
+        multiline.parser cri
+        Tag kube.*
+        Mem_Buf_Limit 5MB
+        Skip_Long_Lines On
+  filters: |
+    [FILTER]
+        Name kubernetes
+        Match kube.*
+        Merge_Log Off
+        Labels On
+        Annotations Off
+  outputs: |
+    [OUTPUT]
+        Name loki
+        Match kube.*
+        Host loki.monitoring.svc.cluster.local
+        Port 3100
+        Labels namespace=$kubernetes['namespace_name'], pod=$kubernetes['pod_name'], container=$kubernetes['container_name'], app=$kubernetes['labels']['app']
+        Remove_keys kubernetes, stream, _p, time
+        Drop_single_key raw

@@ -1,0 +1,13 @@
+# api의 자원 추천만 받는 VerticalPodAutoscaler. updateMode Off는 Pod를 바꾸지 않는다
+apiVersion: autoscaling.k8s.io/v1
+kind: VerticalPodAutoscaler
+metadata:
+  name: api
+  namespace: short
+spec:
+  targetRef:
+    apiVersion: apps/v1
+    kind: Deployment
+    name: api
+  updatePolicy:
+    updateMode: "Off"

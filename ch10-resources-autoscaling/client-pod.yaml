@@ -1,0 +1,11 @@
+# Cluster 안에서 요청을 보내 볼 Pod (wget이 들어 있다). resources를 적지 않았으므로 QoS는 BestEffort다
+apiVersion: v1
+kind: Pod
+metadata:
+  name: client
+  namespace: short
+spec:
+  containers:
+    - name: client
+      image: busybox:1.37.0
+      command: ["sleep", "86400"]

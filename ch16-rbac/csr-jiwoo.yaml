@@ -1,0 +1,11 @@
+# 개발자 jiwoo의 인증서 서명 요청. REQUEST 자리에 base64로 바꾼 CSR 파일이 들어간다
+# signerName kube-apiserver-client: API 서버에 접속하는 클라이언트 인증서. 기간은 하루
+apiVersion: certificates.k8s.io/v1
+kind: CertificateSigningRequest
+metadata:
+  name: jiwoo
+spec:
+  request: REQUEST
+  signerName: kubernetes.io/kube-apiserver-client
+  expirationSeconds: 86400
+  usages: [client auth]

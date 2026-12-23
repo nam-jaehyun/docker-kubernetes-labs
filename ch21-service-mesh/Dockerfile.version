@@ -1,0 +1,7 @@
+# 1.2.0 Image에서 버전 문자열만 바꾼 Image (Canary 실습용, 앱 코드는 1.2.0과 같다)
+# docker build --build-arg VERSION=1.2.1 -t 10.0.1.10:5000/short/api:1.2.1 -f Dockerfile.version .
+FROM 10.0.1.10:5000/short/api:1.2.0
+ARG VERSION
+USER root
+RUN sed -i "s/1.2.0/${VERSION}/" /app/short/__init__.py
+USER 10001

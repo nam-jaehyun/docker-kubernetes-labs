@@ -1,0 +1,13 @@
+ARG PYTHON=3.13.18
+
+FROM python:${PYTHON} AS build
+RUN python -m venv /opt/venv
+COPY requirements.txt .
+RUN /opt/venv/bin/pip install --no-cache-dir -r requirements.txt
+
+FROM python:${PYTHON}-slim
+COPY --from=build /opt/venv /opt/venv
+WORKDIR /app
+COPY short/ ./short/
+ENV PATH=/opt/venv/bin:$PATH
+CMD uvicorn short.main:app --host 0.0.0.0 --port 8000

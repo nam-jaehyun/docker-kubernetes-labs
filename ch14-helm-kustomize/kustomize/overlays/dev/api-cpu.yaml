@@ -1,0 +1,13 @@
+# 병합 Patch: 개발 환경의 api는 CPU requests를 100m로 줄인다
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: api
+spec:
+  template:
+    spec:
+      containers:
+        - name: api
+          resources:
+            requests:
+              cpu: 100m

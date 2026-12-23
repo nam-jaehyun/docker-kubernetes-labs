@@ -1,0 +1,20 @@
+# Snapshot을 찍은 뒤에 만드는 Deployment. 복구한 뒤에는 etcd에 없으므로 사라져야 한다
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: after-snap
+  namespace: default
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: after-snap
+  template:
+    metadata:
+      labels:
+        app: after-snap
+    spec:
+      containers:
+        - name: sleep
+          image: busybox:1.37.0
+          command: [sleep, "86400"]

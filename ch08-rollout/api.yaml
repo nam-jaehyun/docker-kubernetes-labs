@@ -1,0 +1,50 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: api
+  namespace: short
+spec:
+  replicas: 4
+  revisionHistoryLimit: 5
+  progressDeadlineSeconds: 60     # 60초 동안 진행이 없으면 Rollout을 실패로 표시한다
+  strategy:
+    type: RollingUpdate
+    rollingUpdate:
+      maxSurge: 1                 # replicas보다 1개까지 더 띄운다
+      maxUnavailable: 0           # 준비된 Pod가 replicas 아래로 내려가지 않는다
+  selector:
+    matchLabels:
+      app: api
+      track: stable
+  template:
+    metadata:
+      labels:
+        app: api
+        track: stable
+    spec:
+      containers:
+        - name: api
+          image: 10.0.1.10:5000/short/api:1.1.0
+          envFrom:
+            - configMapRef:
+                name: api-config-v1
+          env:
+            - name: SHORT_DB_URL
+              valueFrom:
+                secretKeyRef:
+                  name: db-secret
+                  key: SHORT_DB_URL
+          ports:
+            - containerPort: 8000
+---
+# Service api는 track과 상관없이 app: api인 Pod 모두에 요청을 나눈다
+apiVersion: v1
+kind: Service
+metadata:
+  name: api
+  namespace: short
+spec:
+  selector:
+    app: api
+  ports:
+    - port: 8000

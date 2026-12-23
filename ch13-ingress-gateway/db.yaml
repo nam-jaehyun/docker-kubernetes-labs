@@ -1,0 +1,82 @@
+# db: Headless Service와 StatefulSet. Pod 이름은 db-0, PVC 이름은 data-db-0이다
+# Container 설정(Probe, requests·limits)은 앞 강의의 db Deployment와 같다
+apiVersion: v1
+kind: Service
+metadata:
+  name: db
+  namespace: short
+spec:
+  clusterIP: None           # Headless: 가상 IP 없이 Pod의 IP를 DNS로 돌려준다
+  selector:
+    app: db
+  ports:
+    - port: 5432
+---
+apiVersion: apps/v1
+kind: StatefulSet
+metadata:
+  name: db
+  namespace: short
+spec:
+  serviceName: db           # Pod마다 db-0.db 같은 DNS 이름을 준다
+  replicas: 1
+  selector:
+    matchLabels:
+      app: db
+  template:
+    metadata:
+      labels:
+        app: db
+    spec:
+      tolerations:          # Node 장애 뒤 Pod를 내보내기까지의 기다림을 기본 300초에서 30초로 줄인다
+        - key: node.kubernetes.io/not-ready
+          operator: Exists
+          effect: NoExecute
+          tolerationSeconds: 30
+        - key: node.kubernetes.io/unreachable
+          operator: Exists
+          effect: NoExecute
+          tolerationSeconds: 30
+      containers:
+        - name: db
+          image: postgres:18.6
+          env:
+            - name: POSTGRES_USER
+              value: short
+            - name: POSTGRES_DB
+              value: short
+            - name: POSTGRES_PASSWORD
+              valueFrom:
+                secretKeyRef:
+                  name: db-secret
+                  key: POSTGRES_PASSWORD
+          ports:
+            - containerPort: 5432
+          resources:
+            requests:
+              cpu: 250m
+              memory: 256Mi
+            limits:
+              memory: 512Mi
+          startupProbe:
+            exec:
+              command: ["pg_isready", "-q", "-U", "short", "-d", "short"]
+            periodSeconds: 2
+            failureThreshold: 30
+          readinessProbe:
+            exec:
+              command: ["pg_isready", "-q", "-U", "short", "-d", "short"]
+            periodSeconds: 5
+          volumeMounts:
+            - name: data
+              mountPath: /var/lib/postgresql
+  volumeClaimTemplates:     # Pod 번호마다 PVC data-db-<번호>를 만든다
+    - metadata:
+        name: data
+      spec:
+        storageClassName: short-nfs
+        accessModes:
+          - ReadWriteOnce
+        resources:
+          requests:
+            storage: 1Gi

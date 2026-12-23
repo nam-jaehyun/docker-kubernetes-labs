@@ -1,0 +1,2 @@
+REVISION                                                IMAGE                                    CONFIG                                                       PODS
+metadata.annotations.deployment\.kubernetes\.io/revision spec.template.spec.containers[0].image spec.template.spec.containers[0].envFrom[0].configMapRef.name status.replicas

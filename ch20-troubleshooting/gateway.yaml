@@ -1,0 +1,17 @@
+# Gateway: Cluster 운영자가 traefik Namespace에 두는 입구. 이 강의는 http listener 하나만 쓴다
+# Label gw=short가 있는 Namespace(short)의 Route가 붙을 수 있다
+apiVersion: gateway.networking.k8s.io/v1
+kind: Gateway
+metadata:
+  name: short-gw
+  namespace: traefik
+spec:
+  gatewayClassName: traefik
+  listeners:
+    - name: http
+      protocol: HTTP
+      port: 8000             # Traefik의 entryPoint web(NodePort 30081)
+      allowedRoutes:
+        namespaces:
+          from: Selector
+          selector: {matchLabels: {gw: short}}

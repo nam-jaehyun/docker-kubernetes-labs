@@ -1,0 +1,7 @@
+# 실험용: api가 db의 준비를 기다리지 않게 바꾼다 (10단계 문제 해결에서만 쓴다).
+# 실행: docker compose -f compose.yaml -f compose.nocond.yaml up -d db cache api
+services:
+  api:
+    depends_on: !override
+      - db
+      - cache

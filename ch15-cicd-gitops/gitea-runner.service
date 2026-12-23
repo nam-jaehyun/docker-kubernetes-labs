@@ -1,0 +1,13 @@
+# docker-1에서 Gitea runner를 서비스로 실행한다(사용자 ubuntu, docker 그룹)
+[Unit]
+Description=Gitea runner
+After=docker.service network-online.target
+
+[Service]
+User=ubuntu
+WorkingDirectory=/home/ubuntu/runner
+ExecStart=/usr/local/bin/gitea-runner daemon
+Restart=always
+
+[Install]
+WantedBy=multi-user.target

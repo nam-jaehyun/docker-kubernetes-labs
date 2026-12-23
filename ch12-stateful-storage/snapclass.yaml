@@ -1,0 +1,7 @@
+# NFS CSI Driver로 Snapshot을 만드는 VolumeSnapshotClass (Cluster 범위)
+apiVersion: snapshot.storage.k8s.io/v1
+kind: VolumeSnapshotClass
+metadata:
+  name: short-nfs-snap
+driver: nfs.csi.k8s.io
+deletionPolicy: Delete      # VolumeSnapshot을 지우면 저장소의 Snapshot도 지운다

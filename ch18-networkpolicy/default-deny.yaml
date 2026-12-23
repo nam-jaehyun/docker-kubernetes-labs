@@ -1,0 +1,9 @@
+# Namespace short의 모든 Pod(빈 Selector)를 두 방향 모두 격리한다. 허용 규칙은 하나도 없다
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: default-deny
+  namespace: short
+spec:
+  podSelector: {}
+  policyTypes: [Ingress, Egress]

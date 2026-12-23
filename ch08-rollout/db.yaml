@@ -1,0 +1,50 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: db
+  namespace: short
+spec:
+  replicas: 1
+  strategy:
+    type: Recreate          # 같은 Volume을 두 Pod가 동시에 쓰지 않게 옛 Pod를 먼저 지운다
+  selector:
+    matchLabels:
+      app: db
+  template:
+    metadata:
+      labels:
+        app: db
+    spec:
+      containers:
+        - name: db
+          image: postgres:18.6
+          env:
+            - name: POSTGRES_USER
+              value: short
+            - name: POSTGRES_DB
+              value: short
+            - name: POSTGRES_PASSWORD
+              valueFrom:
+                secretKeyRef:
+                  name: db-secret
+                  key: POSTGRES_PASSWORD
+          ports:
+            - containerPort: 5432
+          volumeMounts:
+            - name: data
+              mountPath: /var/lib/postgresql
+      volumes:
+        - name: data
+          persistentVolumeClaim:
+            claimName: db-data
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: db
+  namespace: short
+spec:
+  selector:
+    app: db
+  ports:
+    - port: 5432

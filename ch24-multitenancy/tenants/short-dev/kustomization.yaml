@@ -1,0 +1,13 @@
+# Tenant short-dev(링크 팀 개발): base를 그대로 쓰고 이름과 Label만 바꾼다
+namespace: short-dev
+resources:
+  - ../base
+patches:
+  - target: {kind: Namespace}
+    patch: |-
+      - op: replace
+        path: /metadata/labels/team
+        value: links
+      - op: replace
+        path: /metadata/labels/cost-center
+        value: c200

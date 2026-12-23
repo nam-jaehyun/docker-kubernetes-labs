@@ -1,0 +1,14 @@
+# 우선순위 Class 두 개 (Cluster 범위, Namespace가 없다)
+apiVersion: scheduling.k8s.io/v1
+kind: PriorityClass
+metadata:
+  name: short-critical
+value: 100000
+description: "short.example.com의 요청을 받는 Pod (api)"
+---
+apiVersion: scheduling.k8s.io/v1
+kind: PriorityClass
+metadata:
+  name: short-batch
+value: 1000
+description: "미뤄도 되는 일괄 작업 (리포트 Job)"

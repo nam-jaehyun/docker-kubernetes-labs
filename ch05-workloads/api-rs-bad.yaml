@@ -1,0 +1,19 @@
+# Selector와 template의 Label이 맞지 않는 ReplicaSet (오류 확인용)
+apiVersion: apps/v1
+kind: ReplicaSet
+metadata:
+  name: api-bad
+  namespace: short
+spec:
+  replicas: 3
+  selector:
+    matchLabels:
+      app: api
+  template:
+    metadata:
+      labels:
+        app: api-v2
+    spec:
+      containers:
+        - name: api
+          image: 10.0.1.10:5000/short/api:1.1.0

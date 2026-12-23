@@ -1,0 +1,52 @@
+# kube-prometheus-stack 92.18.0 값. Worker 두 대(2 vCPU, 4GB)의 실습 Cluster에 맞춰 줄였다
+# 설치: helm install kps oci://ghcr.io/prometheus-community/charts/kube-prometheus-stack \
+#         --version 92.18.0 -n monitoring --create-namespace -f kps-values.yaml
+fullnameOverride: kps            # 객체 이름을 kps-prometheus, kps-alertmanager처럼 짧게
+grafana:
+  enabled: false                 # 그래프는 Prometheus 화면(9090)과 HTTP API로 본다
+defaultRules:
+  create: false                  # 기본 규칙 묶음을 끄고, 이 강의의 규칙(rules.yaml)만 둔다
+kubeEtcd:
+  enabled: false                 # kubeadm은 etcd, scheduler, controller-manager, kube-proxy의
+kubeScheduler:                   # 지표를 127.0.0.1에만 열어 두므로 Node 밖에서 읽을 수 없다
+  enabled: false
+kubeControllerManager:
+  enabled: false
+kubeProxy:
+  enabled: false
+prometheus:
+  prometheusSpec:
+    retention: 1d                # 디스크 대신 emptyDir에 하루치만 둔다
+    resources:
+      requests: {cpu: 200m, memory: 400Mi}
+      limits: {memory: 1Gi}
+alertmanager:
+  alertmanagerSpec:
+    resources:
+      requests: {cpu: 20m, memory: 32Mi}
+      limits: {memory: 128Mi}
+  config:
+    route:
+      receiver: "null"           # 실습은 받는 곳 없이 Alertmanager API로 확인한다
+      group_by: [alertname, namespace]
+      group_wait: 10s
+      group_interval: 1m
+      repeat_interval: 4h
+    receivers:
+      - name: "null"
+    inhibit_rules:               # db가 멈춘 동안에는 그 결과인 api 알림을 보내지 않는다
+      - source_matchers: ['alertname = ShortDbDown']
+        target_matchers: ['alertname =~ ShortApi.*']
+        equal: [namespace]
+prometheusOperator:
+  resources:
+    requests: {cpu: 20m, memory: 64Mi}
+    limits: {memory: 256Mi}
+kube-state-metrics:
+  resources:
+    requests: {cpu: 10m, memory: 32Mi}
+    limits: {memory: 128Mi}
+prometheus-node-exporter:
+  resources:
+    requests: {cpu: 10m, memory: 16Mi}
+    limits: {memory: 64Mi}

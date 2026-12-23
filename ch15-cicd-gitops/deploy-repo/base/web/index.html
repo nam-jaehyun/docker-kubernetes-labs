@@ -1,0 +1,28 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>short.example.com</title>
+</head>
+<body>
+<h1>short.example.com</h1>
+<form id="f">
+  <input id="url" type="url" placeholder="https://www.example.com/docs/start" required size="40">
+  <button>줄이기</button>
+</form>
+<p id="out"></p>
+<script>
+document.getElementById("f").addEventListener("submit", async (e) => {
+  e.preventDefault();
+  const r = await fetch("/links", {
+    method: "POST",
+    headers: {"Content-Type": "application/json"},
+    body: JSON.stringify({url: document.getElementById("url").value}),
+  });
+  const j = await r.json();
+  document.getElementById("out").textContent = r.ok ? j.short_url : JSON.stringify(j);
+});
+</script>
+</body>
+</html>

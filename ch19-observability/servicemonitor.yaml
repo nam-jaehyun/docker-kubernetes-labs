@@ -1,0 +1,17 @@
+# Service api(Label app: api)의 포트 http에서 15초마다 /metrics를 읽는다
+# kube-prometheus-stack의 Prometheus는 Label release: kps(Helm Release 이름)가 있는 ServiceMonitor만 읽는다
+apiVersion: monitoring.coreos.com/v1
+kind: ServiceMonitor
+metadata:
+  name: api
+  namespace: short
+  labels:
+    release: kps
+spec:
+  selector:
+    matchLabels:
+      app: api
+  endpoints:
+    - port: http
+      path: /metrics
+      interval: 15s

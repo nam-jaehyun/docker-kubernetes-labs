@@ -1,0 +1,18 @@
+# web과 api는 traefik Namespace의 Traefik Pod(app: traefik)에서 오는 연결만 받는다
+# 한 항목 안의 두 Selector는 AND로 묶인다. 포트는 Service 포트(80)가 아니라 Pod 포트로 적는다
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: from-traefik
+  namespace: short
+spec:
+  podSelector:
+    matchExpressions: [{key: app, operator: In, values: [web, api]}]
+  policyTypes: [Ingress]
+  ingress:
+    - from:
+        - namespaceSelector:
+            matchLabels: {kubernetes.io/metadata.name: traefik}
+          podSelector:
+            matchLabels: {app: traefik}
+      ports: [{protocol: TCP, port: 8080}, {protocol: TCP, port: 8000}]

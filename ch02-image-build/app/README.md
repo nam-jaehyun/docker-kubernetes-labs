@@ -1,0 +1,46 @@
+# short.example.com api
+
+가상의 URL 단축 서비스 short.example.com의 `api` 구성 요소다. 이 폴더의 코드를 Image로 만들고, 같은 코드를 Compose와 Kubernetes 위에서 키워 간다.
+
+## 구성
+
+```
+app/
+├── Dockerfile          # 최종 Image (Multi-Stage, UID 10001로 실행)
+├── .dockerignore
+├── requirements.txt    # Library 버전 고정
+└── short/
+    ├── __init__.py     # 버전 (__version__)
+    ├── main.py         # FastAPI 앱: 링크 생성, Redirect, 상태 확인, Metrics
+    ├── storage.py      # 링크 저장소: memory (postgres, redis는 db·cache를 더할 때 구현)
+    └── worker.py       # 클릭 수 집계 진입점 (db·cache를 더할 때 구현)
+```
+
+## API
+
+| Method와 경로 | 하는 일 | 응답 |
+|---|---|---|
+| `POST /links` | 단축 코드를 만든다. 본문 `{"url": "...", "code": "a1b2c3"}`, `code`는 생략할 수 있다 | 201, 같은 코드가 있으면 409, 주소가 틀리면 422 |
+| `GET /{code}` | 원래 주소로 보낸다 | 302, 없는 코드는 404 |
+| `GET /healthz` | Process가 살아 있는지 | 200 `{"status":"ok"}` |
+| `GET /readyz` | 저장소에 요청을 보낼 수 있는지 | 200 `{"status":"ready"}`, 아니면 503 |
+| `GET /metrics` | 생성 수와 Redirect 수 (Prometheus Text 형식) | 200 |
+
+## 설정 (환경 변수)
+
+| 이름 | 기본값 | 뜻 |
+|---|---|---|
+| `SHORT_STORE` | `memory` | 저장소 종류. `memory`는 Container를 다시 시작하면 내용이 사라진다 |
+| `SHORT_BASE_URL` | `https://short.example.com` | 응답의 `short_url` 앞부분 |
+
+## 실행
+
+```bash
+docker build -t short-api:1.0.0 .
+docker run -d --name api -p 8000:8000 short-api:1.0.0
+curl -s -X POST localhost:8000/links -H 'Content-Type: application/json' \
+    -d '{"url": "https://www.example.com/docs/start", "code": "a1b2c3"}'
+curl -s -o /dev/null -w '%{http_code} %{redirect_url}\n' localhost:8000/a1b2c3
+```
+
+기준 버전: Python 3.13.18, FastAPI 0.162.0, uvicorn 0.54.0, pydantic 2.14.2 (나머지는 `requirements.txt`).

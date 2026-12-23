@@ -1,0 +1,20 @@
+# 실행 단계에서 pip을 지운 Dockerfile: 실행에 쓰지 않는 pip과 그 안의 Library가 Scan에 걸리지 않게 한다
+ARG PYTHON=3.13.18
+
+FROM python:${PYTHON} AS build
+RUN python -m venv /opt/venv
+COPY requirements.txt .
+RUN /opt/venv/bin/pip install --no-cache-dir -r requirements.txt
+
+FROM python:${PYTHON}-slim
+RUN useradd --system --uid 10001 app \
+    && python -m pip uninstall -y -q pip
+COPY --from=build /opt/venv /opt/venv
+RUN /opt/venv/bin/python -m pip uninstall -y -q pip
+WORKDIR /app
+COPY short/ ./short/
+ENV PATH=/opt/venv/bin:$PATH
+USER app
+EXPOSE 8000
+ENTRYPOINT ["uvicorn", "short.main:app"]
+CMD ["--host", "0.0.0.0", "--port", "8000"]

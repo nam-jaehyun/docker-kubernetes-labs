@@ -1,0 +1,24 @@
+# 앞 강의의 Chart short 0.1.0(OCI)을 Source로 쓰는 Application. Namespace short-chart
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+  name: short-chart
+  namespace: argocd
+spec:
+  project: default
+  source:
+    repoURL: 10.0.1.10:5000/charts
+    chart: short
+    targetRevision: 0.1.0          # Chart 버전
+    helm:
+      valuesObject:
+        api: {replicas: 1, tag: 1.1.2, cpu: 100m}
+        web: {replicas: 1}
+        db: {storageClass: short-nfs-tmp}
+        host: chart.short.example.com
+        baseURL: http://chart.short.example.com:30081
+  destination:
+    server: https://kubernetes.default.svc
+    namespace: short-chart
+  syncPolicy:
+    automated: {prune: true, selfHeal: true}

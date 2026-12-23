@@ -1,0 +1,14 @@
+# Cluster 안에서 요청을 보내 볼 Pod (wget, nslookup이 들어 있다)
+# 10단계에서 worker-2를 비우므로 worker-1에 둔다 (Controller가 없는 Pod는 drain이 지우지 않는다)
+apiVersion: v1
+kind: Pod
+metadata:
+  name: client
+  namespace: short
+spec:
+  nodeSelector:
+    kubernetes.io/hostname: worker-1
+  containers:
+    - name: client
+      image: busybox:1.37.0
+      command: ["sleep", "86400"]

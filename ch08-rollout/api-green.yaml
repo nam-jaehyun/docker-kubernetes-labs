@@ -1,0 +1,42 @@
+# Blue-Green의 green: 운영 중인 api(blue)와 따로 새 판을 모두 띄워 둔다
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: api-green
+  namespace: short
+spec:
+  replicas: 4
+  selector:
+    matchLabels:
+      app: api-green
+  template:
+    metadata:
+      labels:
+        app: api-green
+    spec:
+      containers:
+        - name: api
+          image: 10.0.1.10:5000/short/api:1.1.3
+          envFrom:
+            - configMapRef:
+                name: api-config-v2
+          env:
+            - name: SHORT_DB_URL
+              valueFrom:
+                secretKeyRef:
+                  name: db-secret
+                  key: SHORT_DB_URL
+          ports:
+            - containerPort: 8000
+---
+# 전환 전에 green만 따로 확인하는 Service
+apiVersion: v1
+kind: Service
+metadata:
+  name: api-green
+  namespace: short
+spec:
+  selector:
+    app: api-green
+  ports:
+    - port: 8000

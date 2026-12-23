@@ -1,0 +1,25 @@
+# api Container와, 같은 Pod의 localhost로 /metrics를 읽는 보조 Container
+apiVersion: v1
+kind: Pod
+metadata:
+  name: api-metrics
+  namespace: short
+  labels:
+    app: api-metrics
+spec:
+  containers:
+    - name: api
+      image: 10.0.1.10:5000/short/api:1.1.0
+      env:
+        - name: SHORT_STORE
+          value: memory
+      ports:
+        - containerPort: 8000
+    - name: metrics
+      image: busybox:1.37.0
+      command: ["sh", "-c"]
+      args:
+        - while true; do
+            wget -qO- http://localhost:8000/metrics | grep redirects;
+            sleep 15;
+          done

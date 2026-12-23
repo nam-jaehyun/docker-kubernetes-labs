@@ -1,0 +1,13 @@
+# Namespace 전체의 합계 상한. CPU limit은 쓰지 않으므로 limits.cpu는 두지 않는다
+apiVersion: v1
+kind: ResourceQuota
+metadata:
+  name: compute
+spec:
+  hard:
+    requests.cpu: "1"
+    requests.memory: 1Gi
+    limits.memory: 2Gi
+    pods: "10"
+    count/deployments.apps: "5"
+    persistentvolumeclaims: "2"

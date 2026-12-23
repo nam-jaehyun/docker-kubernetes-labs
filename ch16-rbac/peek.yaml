@@ -1,0 +1,12 @@
+# edit 권한으로 만들 수 있는 Pod. serviceAccountName에 다른 ServiceAccount를 적으면 그 Token이 들어간다
+apiVersion: v1
+kind: Pod
+metadata:
+  name: peek
+  namespace: short-dev
+spec:
+  serviceAccountName: ci-deployer
+  containers:
+    - name: sh
+      image: busybox:1.37.0
+      command: [sleep, "3600"]

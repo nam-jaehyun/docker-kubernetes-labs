@@ -1,0 +1,19 @@
+# api(app: api)에는 web과 Traefik의 신원만 8000번 포트로 연결할 수 있다 (ztunnel이 L4에서 검사)
+# ALLOW 규칙이 하나라도 있으면 규칙에 맞지 않는 연결은 모두 거절된다
+apiVersion: security.istio.io/v1
+kind: AuthorizationPolicy
+metadata:
+  name: api-allow
+  namespace: short
+spec:
+  selector:
+    matchLabels: {app: api}
+  action: ALLOW
+  rules:
+  - from:
+    - source:
+        principals:
+        - cluster.local/ns/short/sa/web
+        - cluster.local/ns/traefik/sa/traefik
+    to:
+    - operation: {ports: ["8000"]}

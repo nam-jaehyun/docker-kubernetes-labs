@@ -1,0 +1,21 @@
+# 위험한 설정 두 가지(privileged, Node의 / 를 hostPath로)를 가진 Pod. 정책이 없으면 그대로 만들어진다
+apiVersion: v1
+kind: Pod
+metadata:
+  name: node-peek
+  namespace: short
+spec:
+  nodeName: worker-1
+  containers:
+    - name: peek
+      image: busybox:1.37.0
+      command: ["sleep", "3600"]
+      securityContext:
+        privileged: true
+      volumeMounts:
+        - name: host
+          mountPath: /host
+  volumes:
+    - name: host
+      hostPath:
+        path: /

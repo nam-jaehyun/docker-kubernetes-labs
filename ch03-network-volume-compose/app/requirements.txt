@@ -1,0 +1,19 @@
+fastapi==0.162.0
+uvicorn==0.54.0
+psycopg[binary]==3.3.7
+psycopg-pool==3.3.3
+redis==8.1.0
+# 위 Package가 함께 설치하는 Package
+annotated-doc==0.0.5
+annotated-types==0.8.0
+anyio==4.16.0
+click==8.5.0
+h11==0.16.0
+idna==3.20
+opentelemetry-api==1.45.2
+psycopg-binary==3.3.7
+pydantic==2.14.2
+pydantic_core==2.50.2
+starlette==1.10.0
+typing-inspection==0.4.4
+typing_extensions==4.16.0

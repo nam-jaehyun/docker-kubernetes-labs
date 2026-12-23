@@ -1,0 +1,125 @@
+# Traefik v3.7.17: Ingress와 Gateway API를 모두 읽는 Controller 한 개 (Helm 없이 설치)
+# 먼저 Gateway API CRD(v1.6.3 standard-install.yaml)를 설치해야 한다
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: traefik
+---
+apiVersion: v1
+kind: ServiceAccount
+metadata:
+  name: traefik
+  namespace: traefik
+---
+# Controller가 읽는 객체(Ingress, Gateway API, Service, EndpointSlice, Secret)와 status를 쓰는 권한
+apiVersion: rbac.authorization.k8s.io/v1
+kind: ClusterRole
+metadata:
+  name: traefik
+rules:
+  - apiGroups: [""]
+    resources: [services, secrets, configmaps, namespaces, nodes]
+    verbs: [get, list, watch]
+  - apiGroups: [discovery.k8s.io]
+    resources: [endpointslices]
+    verbs: [get, list, watch]
+  - apiGroups: [networking.k8s.io]
+    resources: [ingresses, ingressclasses]
+    verbs: [get, list, watch]
+  - apiGroups: [networking.k8s.io]
+    resources: [ingresses/status]
+    verbs: [update]
+  - apiGroups: [gateway.networking.k8s.io]
+    resources: [gatewayclasses, gateways, httproutes, grpcroutes, tlsroutes, referencegrants, backendtlspolicies]
+    verbs: [get, list, watch]
+  - apiGroups: [gateway.networking.k8s.io]
+    resources: [gatewayclasses/status, gateways/status, httproutes/status, grpcroutes/status, tlsroutes/status, referencegrants/status, backendtlspolicies/status]
+    verbs: [update]
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: ClusterRoleBinding
+metadata:
+  name: traefik
+roleRef:
+  apiGroup: rbac.authorization.k8s.io
+  kind: ClusterRole
+  name: traefik
+subjects:
+  - kind: ServiceAccount
+    name: traefik
+    namespace: traefik
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: traefik
+  namespace: traefik
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: traefik
+  template:
+    metadata:
+      labels:
+        app: traefik
+    spec:
+      serviceAccountName: traefik
+      containers:
+        - name: traefik
+          image: traefik:v3.7.17
+          args:
+            - --entryPoints.web.address=:8000        # HTTP를 받는 포트
+            - --entryPoints.websecure.address=:8443  # HTTPS를 받는 포트
+            - --entryPoints.websecure.http.tls       # 8443으로 온 요청은 TLS로 받는다
+            - --providers.kubernetesIngress          # Ingress를 읽는다
+            - --providers.kubernetesGateway          # Gateway API를 읽는다
+            - --ping                                 # 8080의 /ping (Probe용)
+          ports:
+            - {name: web, containerPort: 8000}
+            - {name: websecure, containerPort: 8443}
+          readinessProbe:
+            httpGet: {path: /ping, port: 8080}
+            periodSeconds: 5
+          livenessProbe:
+            httpGet: {path: /ping, port: 8080}
+            periodSeconds: 10
+          resources:
+            requests: {cpu: 100m, memory: 64Mi}
+            limits: {memory: 256Mi}
+          securityContext:
+            runAsUser: 65532
+            runAsNonRoot: true
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            capabilities: {drop: [ALL]}
+---
+# Cluster 밖의 입구: Node 주소의 30081(HTTP), 30443(HTTPS)
+apiVersion: v1
+kind: Service
+metadata:
+  name: traefik
+  namespace: traefik
+spec:
+  type: NodePort
+  selector:
+    app: traefik
+  ports:
+    - {name: web, port: 80, targetPort: 8000, nodePort: 30081}
+    - {name: websecure, port: 443, targetPort: 8443, nodePort: 30443}
+---
+# Ingress의 ingressClassName: traefik이 이 Controller를 가리킨다
+apiVersion: networking.k8s.io/v1
+kind: IngressClass
+metadata:
+  name: traefik
+spec:
+  controller: traefik.io/ingress-controller
+---
+# Gateway의 gatewayClassName: traefik이 이 Controller를 가리킨다
+apiVersion: gateway.networking.k8s.io/v1
+kind: GatewayClass
+metadata:
+  name: traefik
+spec:
+  controllerName: traefik.io/gateway-controller

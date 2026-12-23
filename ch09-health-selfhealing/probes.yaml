@@ -1,0 +1,27 @@
+# kubectl -n short patch deploy api --patch-file ch09/probes.yaml
+# api Container에 Probe 세 가지를 더한다 (strategic merge patch, Container는 name으로 찾는다)
+spec:
+  template:
+    spec:
+      containers:
+        - name: api
+          startupProbe:           # 시작을 기다리는 동안: 1초 × 30번 = 최대 30초
+            httpGet:
+              path: /healthz
+              port: 8000
+            periodSeconds: 1
+            failureThreshold: 30
+          readinessProbe:         # 요청을 받을 준비: 저장소(db)에 닿는지 본다
+            httpGet:
+              path: /readyz
+              port: 8000
+            periodSeconds: 5
+            timeoutSeconds: 3     # /readyz는 db를 최대 2초 기다린다
+            failureThreshold: 2
+          livenessProbe:          # Process가 응답하는지: db와 상관없는 /healthz
+            httpGet:
+              path: /healthz
+              port: 8000
+            periodSeconds: 5
+            timeoutSeconds: 1
+            failureThreshold: 3

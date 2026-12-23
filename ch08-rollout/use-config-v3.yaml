@@ -1,0 +1,10 @@
+# api가 읽는 ConfigMap을 api-config-v3으로 바꾼다 (Pod template이 바뀌므로 Rollout이 일어난다)
+# kubectl -n short patch deploy api --patch-file ch08/use-config-v3.yaml
+spec:
+  template:
+    spec:
+      containers:
+        - name: api
+          envFrom:
+            - configMapRef:
+                name: api-config-v3

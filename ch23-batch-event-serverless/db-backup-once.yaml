@@ -1,0 +1,60 @@
+# 한 번 도는 db 백업 Job. 성공한 Pod가 1개가 되면 Complete
+apiVersion: batch/v1
+kind: Job
+metadata:
+  name: db-backup-once
+  namespace: short
+spec:
+  backoffLimit: 3                   # 실패한 Pod를 3번까지 다시 만든다
+  activeDeadlineSeconds: 600        # 10분이 지나면 Job 전체를 실패로
+  ttlSecondsAfterFinished: 86400    # 끝나고 하루 뒤 Job과 Pod를 지운다
+  podFailurePolicy:
+    rules:
+      - action: FailJob             # 설정 오류(종료 코드 2)는 다시 해도 소용없다
+        onExitCodes: {containerName: dump, operator: In, values: [2]}
+      - action: Ignore              # Node 비우기 등으로 끊긴 Pod는 횟수에 넣지 않는다
+        onPodConditions: [{type: DisruptionTarget}]
+  template:
+    metadata:
+      labels:
+        app: db-backup
+    spec:
+      restartPolicy: Never          # podFailurePolicy는 Never에서만 쓸 수 있다
+      automountServiceAccountToken: false
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 999
+        runAsGroup: 999
+        fsGroup: 999
+        seccompProfile:
+          type: RuntimeDefault
+      containers:
+        - name: dump
+          image: postgres:18.6
+          command: ["sh", "/scripts/backup.sh"]
+          securityContext:
+            allowPrivilegeEscalation: false
+            capabilities:
+              drop: [ALL]
+          env:
+            - {name: PGHOST, value: db}
+            - {name: PGPORT, value: "5432"}
+            - {name: PGUSER, value: short}
+            - {name: PGDATABASE, value: short}
+            - name: PGPASSWORD
+              valueFrom:
+                secretKeyRef: {name: db-secret, key: POSTGRES_PASSWORD}
+          resources:
+            requests:
+              cpu: 100m
+              memory: 64Mi
+            limits:
+              memory: 256Mi
+          volumeMounts:
+            - {name: scripts, mountPath: /scripts}
+            - {name: backup, mountPath: /backup}
+      volumes:
+        - name: scripts
+          configMap: {name: db-backup}
+        - name: backup
+          persistentVolumeClaim: {claimName: backup}

@@ -1,0 +1,13 @@
+# api의 접속 주소를 CloudNativePG가 만든 Secret db-app의 uri로 바꾸는 Patch(Host db-rw)
+# kubectl -n short patch deployment api --patch-file ch22/api-db-rw.yaml
+spec:
+  template:
+    spec:
+      containers:
+        - name: api
+          env:
+            - name: SHORT_DB_URL
+              valueFrom:
+                secretKeyRef:
+                  name: db-app
+                  key: uri

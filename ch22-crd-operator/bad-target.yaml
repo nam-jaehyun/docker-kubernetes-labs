@@ -1,0 +1,9 @@
+# CEL 규칙에 걸리는 ShortLink: target이 https://로 시작하지 않는다
+apiVersion: short.example.com/v1alpha1
+kind: ShortLink
+metadata:
+  name: bad-target
+  namespace: short
+spec:
+  code: b4d5e6
+  target: http://www.example.com/docs/start

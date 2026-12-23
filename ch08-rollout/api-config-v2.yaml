@@ -1,0 +1,10 @@
+# v1에서 SHORT_BASE_URL만 바꾼 새 판
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: api-config-v2
+  namespace: short
+immutable: true
+data:
+  SHORT_STORE: postgres
+  SHORT_BASE_URL: https://s.example.com

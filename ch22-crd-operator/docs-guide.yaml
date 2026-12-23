@@ -1,0 +1,9 @@
+# 두 번째 링크 g7h8i9 → https://www.example.com/docs/guide (4단계 Finalizer 실습용)
+apiVersion: short.example.com/v1alpha1
+kind: ShortLink
+metadata:
+  name: docs-guide
+  namespace: short
+spec:
+  code: g7h8i9
+  target: https://www.example.com/docs/guide

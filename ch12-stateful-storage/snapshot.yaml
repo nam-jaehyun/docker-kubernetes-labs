@@ -1,0 +1,10 @@
+# 이 NFS Driver는 파일을 순차적으로 묶는다. db가 정상 종료되고 쓰기가 멈춘 뒤에만 생성한다.
+apiVersion: snapshot.storage.k8s.io/v1
+kind: VolumeSnapshot
+metadata:
+  name: db-snap-1
+  namespace: short
+spec:
+  volumeSnapshotClassName: short-nfs-snap
+  source:
+    persistentVolumeClaimName: data-db-0

@@ -1,0 +1,27 @@
+# Gateway: Cluster 운영자가 traefik Namespace에 두는 입구
+# listener의 port는 Traefik의 entryPoint 포트(8000, 8443)와 같아야 한다
+apiVersion: gateway.networking.k8s.io/v1
+kind: Gateway
+metadata:
+  name: short-gw
+  namespace: traefik
+spec:
+  gatewayClassName: traefik
+  listeners:
+    - name: http
+      protocol: HTTP
+      port: 8000
+      allowedRoutes:
+        namespaces:
+          from: Selector
+          selector: {matchLabels: {gw: short}}
+    - name: https
+      protocol: HTTPS
+      port: 8443
+      tls:
+        mode: Terminate
+        certificateRefs: [{name: short-tls}]   # 같은 Namespace(traefik)의 TLS Secret
+      allowedRoutes:
+        namespaces:
+          from: Selector
+          selector: {matchLabels: {gw: short}}

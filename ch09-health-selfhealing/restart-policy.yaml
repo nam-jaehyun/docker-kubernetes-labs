@@ -1,0 +1,45 @@
+# 재시작 정책 비교: 종료 코드(0, 3)와 restartPolicy(Always, OnFailure, Never)의 여섯 조합
+# Container는 api Image의 python으로 2초 뒤 지정한 코드로 끝난다
+# exit3-always는 kubelet Log로 대기 시간을 보려고 worker-1에 둔다
+apiVersion: v1
+kind: Pod
+metadata: {name: exit0-always, namespace: short, labels: {demo: restart}}
+spec:
+  restartPolicy: Always
+  containers: [{name: c, image: 10.0.1.10:5000/short/api:1.1.0, command: ["python", "-c", "import time; time.sleep(2); raise SystemExit(0)"]}]
+---
+apiVersion: v1
+kind: Pod
+metadata: {name: exit0-onfailure, namespace: short, labels: {demo: restart}}
+spec:
+  restartPolicy: OnFailure
+  containers: [{name: c, image: 10.0.1.10:5000/short/api:1.1.0, command: ["python", "-c", "import time; time.sleep(2); raise SystemExit(0)"]}]
+---
+apiVersion: v1
+kind: Pod
+metadata: {name: exit0-never, namespace: short, labels: {demo: restart}}
+spec:
+  restartPolicy: Never
+  containers: [{name: c, image: 10.0.1.10:5000/short/api:1.1.0, command: ["python", "-c", "import time; time.sleep(2); raise SystemExit(0)"]}]
+---
+apiVersion: v1
+kind: Pod
+metadata: {name: exit3-always, namespace: short, labels: {demo: restart}}
+spec:
+  restartPolicy: Always
+  nodeSelector: {kubernetes.io/hostname: worker-1}
+  containers: [{name: c, image: 10.0.1.10:5000/short/api:1.1.0, command: ["python", "-c", "import time; time.sleep(2); raise SystemExit(3)"]}]
+---
+apiVersion: v1
+kind: Pod
+metadata: {name: exit3-onfailure, namespace: short, labels: {demo: restart}}
+spec:
+  restartPolicy: OnFailure
+  containers: [{name: c, image: 10.0.1.10:5000/short/api:1.1.0, command: ["python", "-c", "import time; time.sleep(2); raise SystemExit(3)"]}]
+---
+apiVersion: v1
+kind: Pod
+metadata: {name: exit3-never, namespace: short, labels: {demo: restart}}
+spec:
+  restartPolicy: Never
+  containers: [{name: c, image: 10.0.1.10:5000/short/api:1.1.0, command: ["python", "-c", "import time; time.sleep(2); raise SystemExit(3)"]}]

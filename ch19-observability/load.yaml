@@ -1,0 +1,80 @@
+# api에 Redirect 요청(GET /a1b2c3)을 계속 보내는 부하 발생기 (ch10 load.yaml에서 경로와 성공 코드만 바꿨다)
+# 요청마다 새 연결을 쓰므로(Connection: close) Service가 요청을 모든 api Pod에 나눈다
+# 10초마다 그동안의 초당 응답 수(rps)와 실패 수(err)를 한 줄씩 Log에 적는다
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: load-script
+  namespace: short
+data:
+  load.py: |
+    import http.client, os, socket, threading, time
+    host = socket.gethostbyname(os.environ.get("TARGET", "api"))
+    path = os.environ.get("TARGET_PATH", "/a1b2c3")
+    ok = err = 0
+    lock = threading.Lock()
+
+    def run():
+        global ok, err
+        while True:
+            try:
+                c = http.client.HTTPConnection(host, 8000, timeout=3)
+                c.request("GET", path, headers={"Connection": "close"})
+                good = c.getresponse().status == 302
+                c.close()
+            except OSError:
+                good = False
+            with lock:
+                if good:
+                    ok += 1
+                else:
+                    err += 1
+
+    for _ in range(int(os.environ.get("THREADS", "2"))):
+        threading.Thread(target=run, daemon=True).start()
+    while True:
+        time.sleep(10)
+        with lock:
+            print(time.strftime("%H:%M:%S"), "rps=%d" % (ok / 10), "err=%d" % err, flush=True)
+            ok = err = 0
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: load
+  namespace: short
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: load
+  template:
+    metadata:
+      labels:
+        app: load
+    spec:
+      containers:
+        - name: load
+          image: 10.0.1.10:5000/short/api:1.2.0
+          command: ["python", "/load/load.py"]
+          env:
+            - name: THREADS
+              value: "2"
+          resources:
+            requests:
+              cpu: 250m
+              memory: 64Mi
+            limits:
+              cpu: 250m
+              memory: 64Mi
+          securityContext:
+            allowPrivilegeEscalation: false
+            capabilities:
+              drop: [ALL]
+          volumeMounts:
+            - name: script
+              mountPath: /load
+      volumes:
+        - name: script
+          configMap:
+            name: load-script

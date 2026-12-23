@@ -1,0 +1,8 @@
+# 모든 Tenant에 똑같이 붙는 파일 여섯 개(객체 일곱 개). short는 이름과 Label 외에 할당 상한과 개발자 역할도 바꾼다
+resources:
+  - namespace.yaml
+  - quota.yaml
+  - critical-quota.yaml
+  - limitrange.yaml
+  - rolebinding.yaml
+  - same-namespace.yaml

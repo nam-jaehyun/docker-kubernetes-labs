@@ -1,0 +1,25 @@
+# 낮은 우선순위(short-batch)의 Report Job: Pod 2개가 cpu 1100m씩 요청하고 1시간 동안 실행된다
+apiVersion: batch/v1
+kind: Job
+metadata:
+  name: report
+  namespace: short
+spec:
+  parallelism: 2
+  completions: 2
+  template:
+    metadata:
+      labels:
+        app: report
+    spec:
+      priorityClassName: short-batch
+      restartPolicy: Never
+      terminationGracePeriodSeconds: 5
+      containers:
+        - name: report
+          image: busybox:1.37.0
+          command: ["sleep", "3600"]
+          resources:
+            requests:
+              cpu: 1100m
+              memory: 64Mi

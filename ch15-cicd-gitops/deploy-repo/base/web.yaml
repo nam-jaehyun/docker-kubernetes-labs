@@ -1,0 +1,53 @@
+# web: 앞 강의와 같은 nginx(첫 화면 + api로 넘기는 설정)와 ClusterIP Service
+# ConfigMap web-nginx, web-html은 kustomization.yaml의 생성기가 web/의 두 파일로 만든다
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: web
+  namespace: short
+spec:
+  replicas: 2
+  selector:
+    matchLabels:
+      app: web
+  template:
+    metadata:
+      labels:
+        app: web
+    spec:
+      containers:
+        - name: web
+          image: nginx:1.29.8
+          ports:
+            - containerPort: 80
+          readinessProbe:
+            httpGet: {path: /, port: 80}
+            periodSeconds: 5
+          resources:
+            requests: {cpu: 50m, memory: 32Mi}
+            limits: {memory: 64Mi}
+          volumeMounts:
+            - name: conf
+              mountPath: /etc/nginx/conf.d
+              readOnly: true
+            - name: html
+              mountPath: /usr/share/nginx/html
+              readOnly: true
+      volumes:
+        - name: conf
+          configMap:
+            name: web-nginx
+        - name: html
+          configMap:
+            name: web-html
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: web
+  namespace: short
+spec:
+  selector:
+    app: web
+  ports:
+    - port: 80

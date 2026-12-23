@@ -1,0 +1,16 @@
+# HTTPRoute: short.example.com의 /links는 api로, 나머지는 web으로
+# 붙는 곳은 traefik Namespace의 Gateway short-gw의 http listener다(../../gateway.yaml)
+apiVersion: gateway.networking.k8s.io/v1
+kind: HTTPRoute
+metadata:
+  name: short
+  namespace: short
+spec:
+  parentRefs:
+    - {name: short-gw, namespace: traefik, sectionName: http}
+  hostnames: [short.example.com]
+  rules:
+    - matches: [{path: {type: PathPrefix, value: /links}}]
+      backendRefs: [{name: api, port: 8000}]
+    - matches: [{path: {type: PathPrefix, value: /}}]
+      backendRefs: [{name: web, port: 80}]

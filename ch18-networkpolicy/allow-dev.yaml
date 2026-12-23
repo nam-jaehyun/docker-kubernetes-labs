@@ -1,0 +1,16 @@
+# 앱 팀의 실수를 흉내 낸 정책: 개발 Namespace short-dev의 모든 Pod가 운영 api(8000)에 연결하게 연다
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: allow-dev
+  namespace: short
+spec:
+  podSelector:
+    matchLabels: {app: api}
+  policyTypes: [Ingress]
+  ingress:
+    - from:
+        - namespaceSelector:
+            matchLabels: {kubernetes.io/metadata.name: short-dev}
+      ports:
+        - {protocol: TCP, port: 8000}

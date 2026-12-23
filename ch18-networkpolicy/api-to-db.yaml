@@ -1,0 +1,16 @@
+# api Pod는 db Pod로 가는 TCP 5432만 나갈 수 있다(db 쪽의 db-from-api와 짝)
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: api-to-db
+  namespace: short
+spec:
+  podSelector:
+    matchLabels: {app: api}
+  policyTypes: [Egress]
+  egress:
+    - to:
+        - podSelector:
+            matchLabels: {app: db}
+      ports:
+        - {protocol: TCP, port: 5432}

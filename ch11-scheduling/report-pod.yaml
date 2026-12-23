@@ -1,0 +1,18 @@
+# Label pool=data인 Node에만 놓이는 Report Pod
+apiVersion: v1
+kind: Pod
+metadata:
+  name: report
+  namespace: short
+spec:
+  nodeSelector:
+    pool: data
+  terminationGracePeriodSeconds: 5
+  containers:
+    - name: report
+      image: busybox:1.37.0
+      command: ["sleep", "3600"]
+      resources:
+        requests:
+          cpu: 100m
+          memory: 32Mi

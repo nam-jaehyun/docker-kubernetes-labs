@@ -1,0 +1,9 @@
+# 링크 a1b2c3 → https://www.example.com/docs/start 를 선언하는 ShortLink
+apiVersion: short.example.com/v1alpha1
+kind: ShortLink
+metadata:
+  name: docs-start
+  namespace: short
+spec:
+  code: a1b2c3
+  target: https://www.example.com/docs/start

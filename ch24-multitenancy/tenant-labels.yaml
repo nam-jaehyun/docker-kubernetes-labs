@@ -1,0 +1,33 @@
+# Label team, cost-center가 없는 Namespace의 생성과 수정을 API 서버가 거절한다
+# Cluster가 처음부터 가진 Namespace와 입구(traefik)는 Binding에서 뺀다
+apiVersion: admissionregistration.k8s.io/v1
+kind: ValidatingAdmissionPolicy
+metadata:
+  name: tenant-labels
+spec:
+  failurePolicy: Fail
+  matchConstraints:
+    resourceRules:
+      - apiGroups: [""]
+        apiVersions: [v1]
+        operations: [CREATE, UPDATE]
+        resources: [namespaces]
+  validations:
+    - expression: >-
+        has(object.metadata.labels) &&
+        ['team', 'cost-center'].all(k, k in object.metadata.labels)
+      message: namespace needs team and cost-center labels
+---
+apiVersion: admissionregistration.k8s.io/v1
+kind: ValidatingAdmissionPolicyBinding
+metadata:
+  name: tenant-labels
+spec:
+  policyName: tenant-labels
+  validationActions: [Deny]
+  matchResources:
+    namespaceSelector:
+      matchExpressions:
+        - key: kubernetes.io/metadata.name
+          operator: NotIn
+          values: [default, kube-system, kube-public, kube-node-lease, traefik]

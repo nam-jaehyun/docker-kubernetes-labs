@@ -1,0 +1,29 @@
+# docker-1(10.0.1.10)의 NFS 공유 /srv/nfs/short에 PVC마다 디렉터리를 만드는 StorageClass 두 개
+# short-nfs: db의 데이터용. PVC를 지워도 PV와 디렉터리를 남긴다(Retain)
+apiVersion: storage.k8s.io/v1
+kind: StorageClass
+metadata:
+  name: short-nfs
+provisioner: nfs.csi.k8s.io
+parameters:
+  server: 10.0.1.10
+  share: /srv/nfs/short
+reclaimPolicy: Retain
+volumeBindingMode: Immediate
+mountOptions:
+  - nfsvers=4.2
+  - hard
+---
+# short-nfs-tmp: reclaimPolicy를 적지 않은 Class(기본값 Delete). PVC를 지우면 디렉터리도 지운다
+apiVersion: storage.k8s.io/v1
+kind: StorageClass
+metadata:
+  name: short-nfs-tmp
+provisioner: nfs.csi.k8s.io
+parameters:
+  server: 10.0.1.10
+  share: /srv/nfs/short
+volumeBindingMode: Immediate
+mountOptions:
+  - nfsvers=4.2
+  - hard

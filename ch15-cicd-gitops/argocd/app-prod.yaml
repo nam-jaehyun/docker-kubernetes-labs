@@ -1,0 +1,15 @@
+# 운영 환경: overlays/prod를 Namespace short에. 자동 동기화를 켜지 않아, 사람이 Sync를 실행한다
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+  name: short-prod
+  namespace: argocd
+spec:
+  project: default
+  source:
+    repoURL: http://10.0.1.10:3000/short/deploy.git
+    targetRevision: main
+    path: overlays/prod
+  destination:
+    server: https://kubernetes.default.svc
+    namespace: short

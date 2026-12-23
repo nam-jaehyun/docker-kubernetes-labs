@@ -1,0 +1,29 @@
+# ingress.yaml에 tls 항목을 더한 판. 두 Host의 인증서는 TLS Secret short-tls 하나에 있다
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: short
+  namespace: short
+spec:
+  ingressClassName: traefik
+  tls:
+    - hosts:
+        - short.example.com
+        - api.short.example.com
+      secretName: short-tls
+  rules:
+    - host: short.example.com
+      http:
+        paths:
+          - path: /links
+            pathType: Prefix
+            backend: {service: {name: api, port: {number: 8000}}}
+          - path: /
+            pathType: Prefix
+            backend: {service: {name: web, port: {number: 80}}}
+    - host: api.short.example.com
+      http:
+        paths:
+          - path: /
+            pathType: Prefix
+            backend: {service: {name: api, port: {number: 8000}}}

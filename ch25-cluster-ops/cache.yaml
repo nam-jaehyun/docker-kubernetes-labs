@@ -1,0 +1,66 @@
+# cache: Redis 8 한 개. 링크 조회 Cache와 클릭 Queue(short:clicks)를 함께 맡는다
+# 디스크에 저장하지 않는다(--save "", appendonly no). Pod가 다시 뜨면 Cache와 Queue는 비어 있다
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: cache
+  namespace: short
+spec:
+  replicas: 1
+  strategy:
+    type: Recreate
+  selector:
+    matchLabels:
+      app: cache
+  template:
+    metadata:
+      labels:
+        app: cache
+    spec:
+      automountServiceAccountToken: false
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 999              # Image의 redis 사용자
+        runAsGroup: 999
+        fsGroup: 999
+        seccompProfile:
+          type: RuntimeDefault
+      containers:
+        - name: cache
+          image: redis:8.10.3
+          args: ["--save", "", "--appendonly", "no"]
+          securityContext:
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            capabilities:
+              drop: [ALL]
+          ports:
+            - containerPort: 6379
+          resources:
+            requests:
+              cpu: 100m
+              memory: 128Mi
+            limits:
+              memory: 256Mi
+          readinessProbe:
+            exec:
+              command: ["redis-cli", "ping"]
+            periodSeconds: 5
+          volumeMounts:
+            - name: data
+              mountPath: /data
+      volumes:
+        - name: data
+          emptyDir:
+            sizeLimit: 64Mi
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: cache
+  namespace: short
+spec:
+  selector:
+    app: cache
+  ports:
+    - port: 6379

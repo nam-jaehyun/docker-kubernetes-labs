@@ -1,0 +1,12 @@
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: db-data
+  namespace: short
+spec:
+  accessModes:
+    - ReadWriteOnce
+  storageClassName: local-manual
+  resources:
+    requests:
+      storage: 1Gi

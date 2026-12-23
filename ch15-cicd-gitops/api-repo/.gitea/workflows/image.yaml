@@ -1,0 +1,48 @@
+# 격리된 15강 실습 전용. 신뢰할 수 있는 main 커밋만 한 번에 하나씩 실행한다.
+name: image
+"on":
+  push:
+    branches: [main]
+jobs:
+  image:
+    runs-on: docker-1
+    defaults:
+      run:
+        shell: bash
+    env:
+      IMG: 10.0.1.10:5000/short/api
+      GIT_TERMINAL_PROMPT: "0"
+    steps:
+      - name: checkout
+        run: |
+          set -euo pipefail
+          test "$GITHUB_REPOSITORY" = short/api
+          git -c credential.helper= clone --branch main http://127.0.0.1:3000/short/api.git src
+          git -C src checkout --detach "$GITHUB_SHA"
+          test "$(git -C src rev-parse HEAD)" = "$GITHUB_SHA"
+      - name: build
+        run: docker build -t "$IMG:${GITHUB_SHA::7}" src
+      - name: test
+        run: bash src/ci/smoke.sh "$IMG:${GITHUB_SHA::7}"
+      - name: push
+        run: docker push "$IMG:${GITHUB_SHA::7}"
+      - name: deploy-dev
+        env:
+          TOKEN: ${{ secrets.DEPLOY_TOKEN }}
+        run: |
+          set +x
+          set -euo pipefail
+          test -n "$TOKEN"
+          tag=${GITHUB_SHA::7}
+          git -c credential.helper= clone --branch main http://127.0.0.1:3000/short/deploy.git deploy
+          cd deploy
+          file=overlays/dev/kustomization.yaml
+          test "$(grep -c '^    newTag: ' "$file")" = 1
+          sed -i "s/^    newTag: .*/    newTag: '$tag'/" "$file"
+          if git diff --quiet -- "$file"; then exit 0; fi
+          git add -- "$file"
+          git -c user.name=ci -c user.email=ci@example.com commit -m "dev: api $tag"
+          export GIT_CONFIG_COUNT=1 GIT_CONFIG_KEY_0=http.extraHeader
+          export GIT_CONFIG_VALUE_0="Authorization: Basic $(printf 'short:%s' "$TOKEN" | base64 -w0)"
+          unset TOKEN
+          git -c credential.helper= -c http.followRedirects=false push origin HEAD:main

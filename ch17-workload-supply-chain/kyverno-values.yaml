@@ -1,0 +1,10 @@
+# Kyverno 설치 값(실습용 최소 구성): Image 확인을 맡는 admission controller 하나만 띄운다
+# Registry의 실습 CA는 설치할 때 --set-file로 넣는다(Node의 시스템 인증서 묶음에 이미 들어 있다)
+admissionController:
+  replicas: 1
+backgroundController:
+  enabled: false
+cleanupController:
+  enabled: false
+reportsController:
+  enabled: false

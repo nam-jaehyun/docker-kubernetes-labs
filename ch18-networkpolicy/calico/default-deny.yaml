@@ -1,0 +1,16 @@
+# Calico GlobalNetworkPolicy: kube-system과 traefik을 뺀 모든 Namespace의 Pod를 두 방향 모두 격리하고 DNS만 연다
+# order 2000이라 각 Namespace의 NetworkPolicy가 먼저 평가된다
+apiVersion: projectcalico.org/v3
+kind: GlobalNetworkPolicy
+metadata:
+  name: default-deny
+spec:
+  order: 2000
+  namespaceSelector: projectcalico.org/name not in {"kube-system", "traefik"}
+  types: [Ingress, Egress]
+  egress:
+    - action: Allow
+      protocol: UDP
+      destination:
+        selector: k8s-app == "kube-dns"
+        ports: [53]

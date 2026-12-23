@@ -1,0 +1,12 @@
+# 잘못된 예: liveness를 db에 닿는지 보는 /readyz에 건다 (6단계에서만 쓰고 rollout undo로 되돌린다)
+# kubectl -n short patch deploy api --patch-file ch09/liveness-readyz.yaml
+spec:
+  template:
+    spec:
+      containers:
+        - name: api
+          livenessProbe:
+            httpGet:
+              path: /readyz
+              port: 8000
+            timeoutSeconds: 3

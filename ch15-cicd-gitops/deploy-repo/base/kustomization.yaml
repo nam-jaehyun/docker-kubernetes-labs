@@ -1,0 +1,15 @@
+# base: 두 환경이 함께 쓰는 Manifest. 이 폴더만으로도 apply할 수 있다(Namespace short)
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+resources:
+  - api.yaml
+  - db.yaml
+  - web.yaml
+  - route.yaml
+configMapGenerator:          # 내용의 Hash를 이름 뒤에 붙이고, 참조하는 쪽의 이름도 고친다
+  - name: api-config
+    envs: [api.env]
+  - name: web-nginx
+    files: [web/default.conf]
+  - name: web-html
+    files: [web/index.html]

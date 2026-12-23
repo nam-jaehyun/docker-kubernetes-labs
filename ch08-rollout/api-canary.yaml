@@ -1,0 +1,32 @@
+# Canary: Service api의 selector(app: api)에 맞는 Pod 1개를 새 판으로 더한다
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: api-canary
+  namespace: short
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: api
+      track: canary
+  template:
+    metadata:
+      labels:
+        app: api
+        track: canary
+    spec:
+      containers:
+        - name: api
+          image: 10.0.1.10:5000/short/api:1.1.3
+          envFrom:
+            - configMapRef:
+                name: api-config-v2
+          env:
+            - name: SHORT_DB_URL
+              valueFrom:
+                secretKeyRef:
+                  name: db-secret
+                  key: SHORT_DB_URL
+          ports:
+            - containerPort: 8000

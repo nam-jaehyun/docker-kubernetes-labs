@@ -1,0 +1,23 @@
+apiVersion: apps/v1
+kind: ReplicaSet
+metadata:
+  name: api
+  namespace: short
+spec:
+  replicas: 3
+  selector:
+    matchLabels:
+      app: api
+  template:
+    metadata:
+      labels:
+        app: api
+    spec:
+      containers:
+        - name: api
+          image: 10.0.1.10:5000/short/api:1.1.0
+          env:
+            - name: SHORT_STORE
+              value: memory
+          ports:
+            - containerPort: 8000

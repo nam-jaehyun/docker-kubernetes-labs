@@ -1,0 +1,1 @@
+{range .status.parents[*]}{.parentRef.kind}/{.parentRef.name} {.controllerName}{range .conditions[*]} {.type}={.status}{end}{"\n"}{end}

@@ -1,0 +1,35 @@
+# Jaeger 2.22.0 all-in-one: 설정 없이 띄우면 OTLP(4317, 4318)로 받아 메모리에 두고 16686에서 보여 준다
+# 메모리 저장소라 Pod가 다시 시작하면 Trace가 사라진다. 실습용 구성이다
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: jaeger
+  namespace: monitoring
+spec:
+  replicas: 1
+  selector:
+    matchLabels: {app: jaeger}
+  template:
+    metadata:
+      labels: {app: jaeger}
+    spec:
+      containers:
+        - name: jaeger
+          image: jaegertracing/jaeger:2.22.0
+          ports:
+            - {name: otlp-grpc, containerPort: 4317}
+            - {name: ui, containerPort: 16686}
+          resources:
+            requests: {cpu: 50m, memory: 64Mi}
+            limits: {memory: 256Mi}
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: jaeger
+  namespace: monitoring
+spec:
+  selector: {app: jaeger}
+  ports:
+    - {name: otlp-grpc, port: 4317}
+    - {name: ui, port: 16686}

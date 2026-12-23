@@ -1,0 +1,16 @@
+# db Pod는 api Pod에서 오는 TCP 5432만 받는다. 이 정책이 db의 Ingress를 격리한다
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: db-from-api
+  namespace: short
+spec:
+  podSelector:
+    matchLabels: {app: db}
+  policyTypes: [Ingress]
+  ingress:
+    - from:
+        - podSelector:
+            matchLabels: {app: api}
+      ports:
+        - {protocol: TCP, port: 5432}

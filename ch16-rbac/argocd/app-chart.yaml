@@ -1,0 +1,23 @@
+# Project short에 속한 Application. Chart short 0.1.0(OCI)을 Namespace short-chart에 배포한다
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+  name: short-chart
+  namespace: argocd
+spec:
+  project: short
+  source:
+    repoURL: 10.0.1.10:5000/charts
+    chart: short
+    targetRevision: 0.1.0
+    helm:
+      valuesObject:
+        api: {replicas: 1, tag: 1.1.0, cpu: 100m}
+        web: {replicas: 1}
+        db: {storageClass: short-nfs-tmp}
+        host: chart.short.example.com
+  destination:
+    server: https://kubernetes.default.svc
+    namespace: short-chart
+  syncPolicy:
+    automated: {prune: true, selfHeal: true}

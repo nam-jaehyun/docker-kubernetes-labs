@@ -1,0 +1,7 @@
+# Local 개발용 덮어쓰기: Host의 코드를 api에 Bind Mount하고, 코드가 바뀌면 다시 읽는다.
+# 실행: docker compose -f compose.yaml -f compose.dev.yaml up -d
+services:
+  api:
+    command: ["--host", "0.0.0.0", "--port", "8000", "--reload"]
+    volumes:
+      - ./app/short:/app/short:ro

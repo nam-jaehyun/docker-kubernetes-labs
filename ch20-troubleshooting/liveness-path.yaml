@@ -1,0 +1,10 @@
+# 고장 판: liveness 경로를 앱에 없는 /livez로 바꿨다(앱은 404를 돌려준다)
+spec:
+  template:
+    spec:
+      containers:
+        - name: api
+          livenessProbe:
+            httpGet:
+              path: /livez
+              port: 8000

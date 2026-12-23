@@ -1,0 +1,18 @@
+# 잘못 적은 판: podSelector 앞에 하이픈이 하나 더 있어 두 Selector가 OR로 묶인다
+# traefik Namespace의 모든 Pod, 그리고 short 안의 app: traefik Pod가 모두 허용된다
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: from-traefik
+  namespace: short
+spec:
+  podSelector:
+    matchExpressions: [{key: app, operator: In, values: [web, api]}]
+  policyTypes: [Ingress]
+  ingress:
+    - from:
+        - namespaceSelector:
+            matchLabels: {kubernetes.io/metadata.name: traefik}
+        - podSelector:
+            matchLabels: {app: traefik}
+      ports: [{protocol: TCP, port: 8080}, {protocol: TCP, port: 8000}]

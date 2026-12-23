@@ -1,0 +1,12 @@
+# 백업 파일을 남길 PVC. db와 같은 NFS StorageClass(Retain)
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: backup
+  namespace: short
+spec:
+  accessModes: [ReadWriteMany]      # 여러 백업 Job이 동시에 붙을 수 있다
+  storageClassName: short-nfs
+  resources:
+    requests:
+      storage: 1Gi

@@ -1,0 +1,16 @@
+# GAMMA: parentRefs가 Service api이므로 Mesh 안에서 api로 가는 요청의 규칙이 된다(waypoint가 처리)
+# 요청의 90%는 api(1.2.0), 10%는 api-canary(1.2.1)로 보내고, 1초 안에 답이 없으면 504로 끊는다
+apiVersion: gateway.networking.k8s.io/v1
+kind: HTTPRoute
+metadata:
+  name: api-split
+  namespace: short
+spec:
+  parentRefs:
+    - {group: "", kind: Service, name: api, port: 8000}
+  rules:
+    - backendRefs:
+        - {name: api, port: 8000, weight: 90}
+        - {name: api-canary, port: 8000, weight: 10}
+      timeouts:
+        request: 1s

@@ -1,0 +1,15 @@
+# Argo CD가 docker-1 Registry의 Helm Chart(OCI)를 읽게 하는 저장소 설정
+# 실습 Registry는 TLS 없는 HTTP이므로 insecureOCIForceHttp를 켠다
+apiVersion: v1
+kind: Secret
+metadata:
+  name: charts-oci
+  namespace: argocd
+  labels:
+    argocd.argoproj.io/secret-type: repository
+stringData:
+  name: charts
+  type: helm
+  url: 10.0.1.10:5000/charts
+  enableOCI: "true"
+  insecureOCIForceHttp: "true"

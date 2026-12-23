@@ -1,0 +1,18 @@
+# restricted에 어긋나는 Deployment(securityContext 없음). enforce를 올린 뒤 apply해 본다
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: tool
+  namespace: short
+spec:
+  replicas: 1
+  selector:
+    matchLabels: {app: tool}
+  template:
+    metadata:
+      labels: {app: tool}
+    spec:
+      containers:
+        - name: tool
+          image: busybox:1.37.0
+          command: ["sleep", "3600"]

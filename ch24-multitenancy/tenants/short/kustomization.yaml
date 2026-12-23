@@ -1,0 +1,35 @@
+# Tenant short(링크 팀 운영): 몫을 더 크게 잡고, short-critical Pod 하나(db)를 허용한다
+# 운영 Namespace에서 개발자 그룹은 읽기만(view) 한다
+namespace: short
+resources:
+  - ../base
+patches:
+  - target: {kind: Namespace}
+    patch: |-
+      - op: replace
+        path: /metadata/labels/team
+        value: links
+      - op: replace
+        path: /metadata/labels/cost-center
+        value: c100
+  - target: {kind: ResourceQuota, name: compute}
+    patch: |-
+      - op: replace
+        path: /spec/hard
+        value:
+          requests.cpu: "2"
+          requests.memory: 2Gi
+          limits.memory: 4Gi
+          pods: "20"
+          count/deployments.apps: "10"
+          persistentvolumeclaims: "4"
+  - target: {kind: ResourceQuota, name: critical}
+    patch: |-
+      - op: replace
+        path: /spec/hard/pods
+        value: "1"
+  - target: {kind: RoleBinding, name: devs}
+    patch: |-
+      - op: replace
+        path: /roleRef/name
+        value: view

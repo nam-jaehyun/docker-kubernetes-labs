@@ -1,0 +1,52 @@
+# Indexed Job: 링크 표를 abs(hashtext(code)::bigint) % 4로 네 조각으로 나눠, 조각마다 링크 수와 클릭 합을 센다
+# Pod마다 0~3 번호(JOB_COMPLETION_INDEX)를 받고, 동시에 2개씩 돈다
+apiVersion: batch/v1
+kind: Job
+metadata:
+  name: link-count
+  namespace: short
+spec:
+  completionMode: Indexed
+  completions: 4                    # 번호 0~3이 모두 성공하면 Complete
+  parallelism: 2                    # 동시에 도는 Pod 수
+  backoffLimitPerIndex: 1           # 번호마다 1번까지 다시 시도
+  ttlSecondsAfterFinished: 86400
+  template:
+    spec:
+      restartPolicy: Never
+      automountServiceAccountToken: false
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 999
+        seccompProfile:
+          type: RuntimeDefault
+      containers:
+        - name: count
+          image: postgres:18.6
+          command:
+            - sh
+            - -c
+            - |
+              Q="SELECT count(*), coalesce(sum(clicks), 0) FROM links
+                 WHERE abs(hashtext(code)::bigint) % 4 = $JOB_COMPLETION_INDEX"
+              row=$(psql -X -v ON_ERROR_STOP=1 -tA -F' ' -c "$Q") || exit 1
+              set -- $row
+              [ "$#" -eq 2 ] || exit 1
+              echo "index $JOB_COMPLETION_INDEX: links=$1 clicks=$2"
+          securityContext:
+            allowPrivilegeEscalation: false
+            capabilities:
+              drop: [ALL]
+          env:
+            - {name: PGHOST, value: db}
+            - {name: PGUSER, value: short}
+            - {name: PGDATABASE, value: short}
+            - name: PGPASSWORD
+              valueFrom:
+                secretKeyRef: {name: db-secret, key: POSTGRES_PASSWORD}
+          resources:
+            requests:
+              cpu: 100m
+              memory: 64Mi
+            limits:
+              memory: 128Mi

@@ -1,0 +1,22 @@
+# 단축 코드 100만 개를 만들어 겹치는 개수를 세는 일회성 작업
+apiVersion: batch/v1
+kind: Job
+metadata:
+  name: code-check
+  namespace: short
+spec:
+  completions: 4
+  parallelism: 2
+  backoffLimit: 2
+  template:
+    spec:
+      restartPolicy: Never
+      containers:
+        - name: check
+          image: 10.0.1.10:5000/short/api:1.1.0
+          command: ["python", "-c"]
+          args:
+            - |
+              from short.main import new_code
+              n = 1_000_000
+              print(n - len({new_code() for _ in range(n)}), "duplicates in", n)

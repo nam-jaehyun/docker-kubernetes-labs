@@ -1,0 +1,12 @@
+# 같은 Namespace의 Pod가 보낸 연결만 받는다. 다른 Tenant의 Pod는 들어올 수 없다
+# 입구(Traefik)에서 받으려면 ns traefik을 허용하는 규칙을 더한다
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: same-namespace
+spec:
+  podSelector: {}
+  policyTypes: [Ingress]
+  ingress:
+    - from:
+        - podSelector: {}

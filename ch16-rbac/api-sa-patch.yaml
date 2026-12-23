@@ -1,0 +1,6 @@
+# api Deployment에 더하는 두 줄(배포 저장소에서는 base/api.yaml에 같은 값을 적는다)
+spec:
+  template:
+    spec:
+      serviceAccountName: api
+      automountServiceAccountToken: false

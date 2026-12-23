@@ -1,0 +1,18 @@
+# Chart를 Kustomize 안에서 Render하고, values로 열려 있지 않은 Field를 Patch로 바꾼다
+# kubectl kustomize --enable-helm 으로 Render한다(helm 명령이 필요하다). Release는 생기지 않는다
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+helmGlobals:
+  chartHome: .               # 이 폴더의 short/를 Chart로 읽는다
+helmCharts:
+  - name: short
+    releaseName: short
+    namespace: short
+    valuesInline:
+      api: {replicas: 3}
+patches:
+  - target: {kind: Deployment, name: api}
+    patch: |-
+      - op: replace
+        path: /spec/template/spec/containers/0/resources/limits/memory
+        value: 384Mi

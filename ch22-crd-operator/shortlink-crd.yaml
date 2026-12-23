@@ -1,0 +1,58 @@
+# CRD ShortLink: short.example.com/v1alpha1. 단축 링크 하나(code → target)를 Kubernetes 객체로 선언한다
+# 저장 전에 API 서버가 Schema(pattern, required)와 CEL 규칙으로 값을 검사한다. status는 하위 Resource로 따로 쓴다
+apiVersion: apiextensions.k8s.io/v1
+kind: CustomResourceDefinition
+metadata:
+  name: shortlinks.short.example.com        # <plural>.<group>
+spec:
+  group: short.example.com
+  scope: Namespaced
+  names:
+    kind: ShortLink
+    singular: shortlink
+    plural: shortlinks
+    shortNames: [sl]
+  versions:
+    - name: v1alpha1
+      served: true                          # 이 판으로 요청을 받는다
+      storage: true                         # etcd에는 이 판으로 저장한다
+      subresources:
+        status: {}                          # /status 경로: spec과 status를 따로 쓴다
+      additionalPrinterColumns:             # kubectl get에 보일 칸
+        - {name: Code, type: string, jsonPath: .spec.code}
+        - {name: Phase, type: string, jsonPath: .status.phase}
+        - {name: Clicks, type: integer, jsonPath: .status.clicks}
+        - {name: Age, type: date, jsonPath: .metadata.creationTimestamp}
+      schema:
+        openAPIV3Schema:
+          type: object
+          required: [spec]
+          properties:
+            spec:
+              type: object
+              required: [code, target]
+              properties:
+                code:
+                  type: string
+                  pattern: '^[a-z0-9]{6}$'
+                target:
+                  type: string
+                  maxLength: 2048
+              x-kubernetes-validations:
+                - rule: self.target.startsWith('https://')
+                  message: target must start with https://
+            status:
+              type: object
+              properties:
+                observedGeneration: {type: integer, format: int64}
+                phase: {type: string}               # Ready, Conflict
+                clicks: {type: integer, format: int64}
+                conditions:
+                  type: array
+                  items:
+                    type: object
+                    required: [type, status]
+                    properties:
+                      type: {type: string}
+                      status: {type: string}
+                      reason: {type: string}

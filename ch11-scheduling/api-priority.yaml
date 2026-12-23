@@ -1,0 +1,80 @@
+# api.yaml + priorityClassName: short-critical
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: api
+  namespace: short
+spec:
+  replicas: 2
+  revisionHistoryLimit: 5
+  progressDeadlineSeconds: 60
+  strategy:
+    type: RollingUpdate
+    rollingUpdate:
+      maxSurge: 1
+      maxUnavailable: 0
+  selector:
+    matchLabels:
+      app: api
+  template:
+    metadata:
+      labels:
+        app: api
+    spec:
+      terminationGracePeriodSeconds: 30
+      priorityClassName: short-critical
+      containers:
+        - name: api
+          image: 10.0.1.10:5000/short/api:1.1.0
+          envFrom:
+            - configMapRef:
+                name: api-config-v1
+          env:
+            - name: SHORT_DB_URL
+              valueFrom:
+                secretKeyRef:
+                  name: db-secret
+                  key: SHORT_DB_URL
+          ports:
+            - containerPort: 8000
+          resources:
+            requests:
+              cpu: 250m             # Scheduler가 자리를 셀 때와 HPA가 사용률을 계산할 때의 기준
+              memory: 192Mi
+            limits:
+              memory: 192Mi         # 넘으면 OOMKilled. CPU 상한은 두지 않는다
+          startupProbe:
+            httpGet:
+              path: /healthz
+              port: 8000
+            periodSeconds: 1
+            failureThreshold: 30
+          readinessProbe:
+            httpGet:
+              path: /readyz
+              port: 8000
+            periodSeconds: 5
+            timeoutSeconds: 3
+            failureThreshold: 2
+          livenessProbe:
+            httpGet:
+              path: /healthz
+              port: 8000
+            periodSeconds: 5
+            timeoutSeconds: 1
+            failureThreshold: 3
+          lifecycle:
+            preStop:
+              sleep:
+                seconds: 5
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: api
+  namespace: short
+spec:
+  selector:
+    app: api
+  ports:
+    - port: 8000

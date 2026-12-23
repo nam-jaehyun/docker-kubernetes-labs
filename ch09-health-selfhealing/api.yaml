@@ -1,0 +1,48 @@
+# 출발점: 앞 강의와 같은 api Deployment (Probe 없음). 2·3단계의 patch로 Probe와 preStop을 더한다
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: api
+  namespace: short
+spec:
+  replicas: 4
+  revisionHistoryLimit: 5
+  progressDeadlineSeconds: 60     # 60초 동안 진행이 없으면 Rollout을 실패로 표시한다
+  strategy:
+    type: RollingUpdate
+    rollingUpdate:
+      maxSurge: 1
+      maxUnavailable: 0
+  selector:
+    matchLabels:
+      app: api
+  template:
+    metadata:
+      labels:
+        app: api
+    spec:
+      containers:
+        - name: api
+          image: 10.0.1.10:5000/short/api:1.1.0
+          envFrom:
+            - configMapRef:
+                name: api-config-v1
+          env:
+            - name: SHORT_DB_URL
+              valueFrom:
+                secretKeyRef:
+                  name: db-secret
+                  key: SHORT_DB_URL
+          ports:
+            - containerPort: 8000
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: api
+  namespace: short
+spec:
+  selector:
+    app: api
+  ports:
+    - port: 8000

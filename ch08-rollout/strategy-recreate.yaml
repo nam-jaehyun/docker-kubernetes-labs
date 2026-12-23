@@ -1,0 +1,5 @@
+# kubectl -n short patch deploy api --type merge --patch-file ch08/strategy-recreate.yaml
+spec:
+  strategy:
+    type: Recreate
+    rollingUpdate: null      # Recreate에는 rollingUpdate 값을 둘 수 없으므로 지운다

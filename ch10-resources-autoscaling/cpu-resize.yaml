@@ -1,0 +1,10 @@
+# kubectl -n short patch pod cpu-burn --subresource resize --patch-file ch10/cpu-resize.yaml
+# 실행 중인 Pod의 CPU requests와 limits를 바꾼다 (in-place resize)
+spec:
+  containers:
+    - name: burn
+      resources:
+        requests:
+          cpu: 200m
+        limits:
+          cpu: 400m

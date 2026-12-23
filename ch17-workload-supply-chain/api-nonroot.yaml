@@ -1,0 +1,6 @@
+# runAsNonRoot만 더하는 patch: Image가 USER를 이름(app)으로만 적었을 때 무슨 일이 생기는지 본다
+spec:
+  template:
+    spec:
+      securityContext:
+        runAsNonRoot: true

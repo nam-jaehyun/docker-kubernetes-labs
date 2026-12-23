@@ -1,0 +1,13 @@
+# PriorityClass short-critical을 쓰는 Pod만 세는 쿼터. 기본은 0개(쓸 수 없음)
+apiVersion: v1
+kind: ResourceQuota
+metadata:
+  name: critical
+spec:
+  hard:
+    pods: "0"
+  scopeSelector:
+    matchExpressions:
+      - scopeName: PriorityClass
+        operator: In
+        values: [short-critical]

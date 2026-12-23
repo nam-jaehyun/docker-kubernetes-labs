@@ -1,0 +1,7 @@
+# api 전용 ServiceAccount. api는 Kubernetes API를 부르지 않으므로 Token을 넣지 않는다
+apiVersion: v1
+kind: ServiceAccount
+metadata:
+  name: api
+  namespace: short
+automountServiceAccountToken: false

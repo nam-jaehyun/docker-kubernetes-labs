@@ -1,0 +1,76 @@
+# link-controller: ShortLink를 watch해 api의 링크를 맞추는 Controller(controller/controller.py)
+# 권한은 이 Namespace의 shortlinks와 shortlinks/status만. CRD 등록은 Cluster 관리자가 따로 한다
+apiVersion: v1
+kind: ServiceAccount
+metadata:
+  name: link-controller
+  namespace: short
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: Role
+metadata:
+  name: link-controller
+  namespace: short
+rules:
+  - apiGroups: [short.example.com]
+    resources: [shortlinks]
+    verbs: [get, list, watch, patch]      # patch: finalizer를 넣고 뺀다
+  - apiGroups: [short.example.com]
+    resources: [shortlinks/status]
+    verbs: [patch]                        # status는 하위 Resource로 따로 허용
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: RoleBinding
+metadata:
+  name: link-controller
+  namespace: short
+subjects:
+  - kind: ServiceAccount
+    name: link-controller
+    namespace: short
+roleRef:
+  apiGroup: rbac.authorization.k8s.io
+  kind: Role
+  name: link-controller
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: link-controller
+  namespace: short
+spec:
+  replicas: 1                             # 둘 이상이면 Leader Election이 필요하다(이 Controller에는 없다)
+  strategy:
+    type: Recreate                        # 교체할 때도 두 개가 동시에 돌지 않게
+  selector:
+    matchLabels:
+      app: link-controller
+  template:
+    metadata:
+      labels:
+        app: link-controller
+    spec:
+      serviceAccountName: link-controller
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 10001
+        seccompProfile:
+          type: RuntimeDefault
+      containers:
+        - name: controller
+          image: 10.0.1.10:5000/short/link-controller:0.1.0
+          env:
+            - {name: WATCH_NAMESPACE, value: short}
+            - {name: SHORT_API, value: "http://api:8000"}
+            - {name: RESYNC_SECONDS, value: "30"}
+          securityContext:
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            capabilities:
+              drop: [ALL]
+          resources:
+            requests:
+              cpu: 50m
+              memory: 96Mi
+            limits:
+              memory: 128Mi

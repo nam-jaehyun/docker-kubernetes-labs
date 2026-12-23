@@ -1,0 +1,12 @@
+# 가상 IP 없이, DNS가 Pod IP를 그대로 돌려주는 Service
+apiVersion: v1
+kind: Service
+metadata:
+  name: api-pods
+  namespace: short
+spec:
+  clusterIP: None
+  selector:
+    app: api
+  ports:
+    - port: 8000

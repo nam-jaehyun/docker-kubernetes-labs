@@ -1,0 +1,55 @@
+# worker: api와 같은 Image의 다른 진입점(python -m short.worker)
+# Redis List short:clicks에서 클릭을 최대 100건씩 꺼내 db의 clicks에 더한다
+# SIGTERM을 받으면 지금 묶음까지 더한 뒤 끝난다
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: worker
+  namespace: short
+spec:
+  replicas: 1                       # 5단계부터는 KEDA가 이 값을 바꾼다
+  selector:
+    matchLabels:
+      app: worker
+  template:
+    metadata:
+      labels:
+        app: worker
+    spec:
+      automountServiceAccountToken: false
+      terminationGracePeriodSeconds: 30
+      affinity:
+        podAntiAffinity:            # db와 같은 Node에는 두지 않는다(늘어난 worker가 db와 Node 자원을 다투지 않게)
+          requiredDuringSchedulingIgnoredDuringExecution:
+            - labelSelector:
+                matchLabels:
+                  app: db
+              topologyKey: kubernetes.io/hostname
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 10001
+        seccompProfile:
+          type: RuntimeDefault
+      containers:
+        - name: worker
+          image: 10.0.1.10:5000/short/api:1.3.0
+          command: ["python", "-m", "short.worker"]
+          securityContext:
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            capabilities:
+              drop: [ALL]
+          env:
+            - name: SHORT_CACHE_URL
+              value: redis://cache:6379/0
+            - name: SHORT_DB_URL
+              valueFrom:
+                secretKeyRef:
+                  name: db-secret
+                  key: SHORT_DB_URL
+          resources:
+            requests:
+              cpu: 100m
+              memory: 128Mi
+            limits:
+              memory: 128Mi

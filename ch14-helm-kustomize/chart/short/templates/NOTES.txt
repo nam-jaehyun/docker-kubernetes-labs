@@ -1,0 +1,2 @@
+{{ .Release.Name }} (Chart {{ .Chart.Version }}, api {{ .Values.api.tag | default .Chart.AppVersion }}) in {{ .Release.Namespace }}
+link: http://{{ .Values.host }}:30081/a1b2c3

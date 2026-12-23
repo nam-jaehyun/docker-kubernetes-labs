@@ -1,0 +1,13 @@
+# Calico GlobalNetworkPolicy: short-dev에서 short로 들어오는 연결을, 어떤 NetworkPolicy보다 먼저 거절한다
+apiVersion: projectcalico.org/v3
+kind: GlobalNetworkPolicy
+metadata:
+  name: deny-dev-to-prod
+spec:
+  order: 100
+  namespaceSelector: projectcalico.org/name == "short"
+  types: [Ingress]
+  ingress:
+    - action: Deny
+      source:
+        namespaceSelector: projectcalico.org/name == "short-dev"

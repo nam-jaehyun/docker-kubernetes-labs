@@ -1,0 +1,21 @@
+# KEDA ScaledObject: Queue short:clicks의 길이로 Deployment worker의 복제본 수를 0~6개로 정한다
+# KEDA가 이 객체로 HPA keda-hpa-worker를 만들고, 0과 1 사이의 전환은 직접 맡는다
+apiVersion: keda.sh/v1alpha1
+kind: ScaledObject
+metadata:
+  name: worker
+  namespace: short
+spec:
+  scaleTargetRef:
+    name: worker                    # Deployment worker
+  minReplicaCount: 0                # Queue가 비면 0개까지
+  maxReplicaCount: 6
+  pollingInterval: 5                # Queue를 보는 간격(기본 30초). 실습에서는 짧게
+  cooldownPeriod: 60                # 마지막으로 일이 있던 뒤 0으로 줄이기까지(기본 300초). 실습에서는 짧게
+  triggers:
+    - type: redis
+      metadata:
+        address: cache.short.svc.cluster.local:6379
+        listName: short:clicks
+        listLength: "1000"          # worker 하나가 맡을 밀린 건수(목표 평균값)
+        activationListLength: "10"  # 10건을 넘어야 0개에서 깨운다

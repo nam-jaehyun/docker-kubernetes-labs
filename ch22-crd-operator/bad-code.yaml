@@ -1,0 +1,9 @@
+# Schema의 pattern에 걸리는 ShortLink: code가 여섯 자리 소문자·숫자가 아니다
+apiVersion: short.example.com/v1alpha1
+kind: ShortLink
+metadata:
+  name: bad-code
+  namespace: short
+spec:
+  code: A1B2
+  target: https://www.example.com/docs/start
